@@ -29,16 +29,35 @@ function vEntrar(aviso){
   VISTA='entrar';cab('Entra a tu negocio','El mismo usuario y contraseña del sitio del SOEI.');
   const n=cola().length;
   $('main').innerHTML=`${n?`<div class="caja aviso"><p>Hay ${plural(n,'registro guardado','registros guardados')} en este celular. Se envían cuando entre la persona que los escribió.</p></div>`:''}
-  <form class="caja" id="fEntrar"><label>WhatsApp o correo<input id="usuario" autocomplete="username" autocapitalize="none" maxlength="120" required></label>
+  <form class="caja" id="fEntrar"><label>WhatsApp o correo<input id="usuario" autocomplete="username" autocapitalize="none" maxlength="120" required aria-describedby="uAy"></label><p class="suave" id="uAy">Usa el WhatsApp o el correo con el que te registraste en el SOEI.</p>
   <label>Contraseña<input id="clave" type="password" autocomplete="current-password" maxlength="200" required></label>
   <button class="btn">Entrar</button><span class="msg" id="msg" role="status"></span></form>
-  ${htmlInstalar()}<p class="suave">¿Olvidaste tu contraseña? Pídele a Daniel que te dé una nueva.</p>`;
+  <button type="button" class="btn g" id="bOlvide">Olvidé mi contraseña</button>${htmlInstalar()}`;
   if(aviso)msg(aviso,'mal');
 }
 function vCambiar(t){
   VISTA='cambiar';cab('Crea tu contraseña','La que te dieron era temporal.');
   $('main').innerHTML=`<form class="caja" id="fCambiar"><p class="suave">Mínimo 8 caracteres, con letras y números.</p><label>Contraseña nueva<input id="c1" type="password" autocomplete="new-password" maxlength="100" required></label><label>Escríbela otra vez<input id="c2" type="password" autocomplete="new-password" maxlength="100" required></label><button class="btn">Guardar y entrar</button><span class="msg" id="msg" role="status"></span></form>`;
   $('fCambiar').dataset.t=t;
+}
+// ----- recuperar la contraseña con un código al correo -----
+const F_COD='<label>Código de 6 números<input id="cod" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required></label>',F_MSG='<span class="msg" id="msg" role="status"></span></form>',F_VOL='<button type="button" class="btn g" id="bVolver">Volver</button>';
+function vOlvide(u){
+  VISTA='olvide';cab('Recupera tu contraseña','Te enviamos un código al correo de tu usuario.');
+  $('main').innerHTML=`<form class="caja" id="fOlvide"><label>WhatsApp o correo<input id="usuario" autocomplete="username" autocapitalize="none" maxlength="120" required value="${esc(u||'')}"></label><button class="btn">Enviarme un código</button>${F_MSG}${F_VOL}`;
+}
+function vCodigo(u,t){
+  VISTA='codigo';cab('Recupera tu contraseña','Escribe el código y crea una contraseña nueva.');
+  $('main').innerHTML=`<form class="caja" id="fCodigo"><p>${esc(t)}</p><p class="suave">El código vence en 15 minutos.</p>${F_COD}<label>Contraseña nueva<input id="c1" type="password" autocomplete="new-password" maxlength="100" required></label><label>Escríbela otra vez<input id="c2" type="password" autocomplete="new-password" maxlength="100" required></label><p class="suave">Mínimo 8 caracteres, con letras y números.</p><button class="btn">Guardar y entrar</button>${F_MSG}<button type="button" class="btn g" id="bOlvide">Pedir otro código</button>${F_VOL}`;
+  $('fCodigo').dataset.u=u;
+}
+// ----- agregar el correo -----
+const K_NO=()=>'soei-app-correo-no|'+S.usuario;
+const htmlCorreo=()=>S.sinCorreo&&Date.now()-lee(K_NO(),0)>7*864e5?'<div class="caja"><p><b>Agrega tu correo</b></p><p class="suave">Si olvidas tu contraseña, te enviamos un código y entras sin esperar a nadie.</p><button type="button" class="btn" id="bCorreo">Agregar mi correo</button><button type="button" class="btn g" id="bCorreoNo">Ahora no</button></div>':'';
+function vCorreo(t){
+  VISTA='correo';cab('Agrega tu correo',t?'Escribe el código que te llegó.':'Para que puedas recuperar tu contraseña.');
+  $('main').innerHTML=t?`<form class="caja" id="fConfirma"><p>${esc(t)}</p>${F_COD}<button class="btn">Confirmar mi correo</button>${F_MSG}<button type="button" class="btn g" id="bCorreo">Cambiar el correo</button>${F_VOL}`
+  :`<form class="caja" id="fCorreo"><label>Tu correo<input id="mail" type="email" autocomplete="email" maxlength="120" required></label><label>Tu contraseña actual<input id="clave" type="password" autocomplete="current-password" maxlength="200" required></label><button class="btn">Enviarme un código</button>${F_MSG}${F_VOL}`;
 }
 function dentro(r){if(r.cambiar)return vCambiar(r.ticket);guardaSes(r);vInicio();enviar()}
 function sinSesion(){if(S)pon(K_SES,null);S=null;vEntrar('Tu sesión terminó. Entra de nuevo.')}
@@ -58,7 +77,7 @@ function htmlCola(){
 const resumen=x=>Object.values(x.v).filter(Boolean).slice(0,3).join(' · ');
 function vInicio(t,c){
   VISTA='inicio';cab(S.negocio||'Tu negocio','Hola, '+(S.nombre||'')+'. ¿Qué vas a registrar?');
-  $('main').innerHTML=`<span class="msg" id="msg" role="status"></span><div id="cola">${htmlCola()}</div>
+  $('main').innerHTML=`<span class="msg" id="msg" role="status"></span><div id="cola">${htmlCola()}</div>${htmlCorreo()}
   ${S.kits.length?`<div class="rejilla">${S.kits.map(k=>`<button type="button" class="btn" data-kit="${esc(k.id)}">${esc(TITULO[k.id]||k.n)}</button>`).join('')}</div>`:'<div class="caja"><p>Todavía no tienes herramientas para registrar desde aquí. Entra al sitio completo.</p></div>'}
   <a class="btn g" href="${esc(SITIO)}" target="_blank" rel="noopener noreferrer">Abrir el sitio completo</a>${htmlInstalar()}`;
   msg(t,c);
@@ -108,14 +127,22 @@ async function refrescar(){
 document.addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target,b=f.querySelector('button.btn');
   if(f.id==='fReg')return guardar(f);
-  if(f.id==='fCambiar'&&$('c1').value!==$('c2').value)return msg('Las contraseñas no coinciden.','mal');
-  b.disabled=true;msg('Entrando…');
-  try{dentro(await(f.id==='fEntrar'?pide('entrar',{usuario:$('usuario').value,clave:$('clave').value}):pide('cambiar',{ticket:f.dataset.t,clave:$('c1').value})))}
-  catch(err){b.disabled=false;msg(err.message,'mal')}
+  if((f.id==='fCambiar'||f.id==='fCodigo')&&$('c1').value!==$('c2').value)return msg('Las contraseñas no coinciden.','mal');
+  if(b.disabled)return;b.disabled=true;msg(f.id==='fOlvide'||f.id==='fCorreo'?'Enviando…':f.id==='fEntrar'?'Entrando…':'Revisando…');
+  try{
+    if(f.id==='fOlvide'){const u=$('usuario').value,r=await pide('olvide',{usuario:u});if(f.isConnected)vCodigo(u,r.msg);return}
+    if(f.id==='fCorreo'){const r=await pide('correo',{tok:S.tok,correo:$('mail').value,clave:$('clave').value});if(f.isConnected)vCorreo(r.msg);return}
+    if(f.id==='fConfirma'){await pide('confirmar',{tok:S.tok,codigo:$('cod').value});if(S)guardaSes({...S,sinCorreo:false});if(f.isConnected)vInicio('Listo. Tu correo quedó guardado y también te sirve para entrar.','ok');return}
+    if(f.id==='fCodigo')return dentro(await pide('recuperar',{usuario:f.dataset.u,codigo:$('cod').value,clave:$('c1').value}));
+    dentro(await(f.id==='fEntrar'?pide('entrar',{usuario:$('usuario').value,clave:$('clave').value}):pide('cambiar',{ticket:f.dataset.t,clave:$('c1').value})))}
+  catch(err){if(err.sesion&&S)return sinSesion();if(f.isConnected){b.disabled=false;msg(err.message,'mal')}}
 });
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.kit)return vForma(b.dataset.kit);
+  if(b.id==='bOlvide')return vOlvide(($('usuario')||{}).value||(($('fCodigo')||{dataset:{}}).dataset.u));
+  if(b.id==='bCorreo')return vCorreo();if(b.id==='bCorreoNo'){pon(K_NO(),Date.now());return vInicio()}
+  if(b.id==='bVolver'&&!S)return vEntrar();
   if(b.id==='bVolver'){const f=$('fReg');if(f&&JSON.stringify(leeForma(f))!==f.dataset.ini&&!confirm('Tienes algo escrito sin guardar. ¿Volver y perderlo?'))return;return vInicio()}
   if(b.id==='bEnviar'){b.disabled=true;await enviar();const q=mia().filter(x=>!x.error).length;if(VISTA==='inicio')msg(q?'Todavía no se pudo enviar. Quedan guardados aquí.':'Listo, todo enviado.',q?'mal':'ok');return}
   if(b.dataset.corrige){const x=mia().find(y=>y.nid===b.dataset.corrige);if(x)vForma(x.kit,x);return}
