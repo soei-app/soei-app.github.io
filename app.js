@@ -129,7 +129,7 @@ function htmlPreg(){
 }
 function htmlMeta(){
   const a=miAV();if(!a)return '';const m=a.meta,v=n=>/^Ventas/.test(m.ind)?plata(n):Number(n).toLocaleString('es-CO');
-  return `<div class="caja" id="avance">${a.viejo?`<p class="suave">Sin conexión. Esto es del ${esc(new Date(a.h).toLocaleString('es-CO',{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}))}</p>`:''}${m&&m.ind?`<h2>Tu meta</h2><p>${esc(m.ind)}: <b>${m.hoy==null?'sin dato todavía':esc(v(m.hoy))}</b>${m.meta==null?'':' de '+esc(v(m.meta))}</p>${m.hoy==null||m.pct==null?'':barraPct(m.pct,'Tu meta')}`:m?`<h2>Tu meta</h2><p>${m.t?esc(m.t):'Todavía no tienes una meta escrita. Ponla en el sitio completo.'}</p>`:''}<h2>Tu avance: ${a.pct} %</h2>${barraPct(a.pct,'Tu avance')}</div>`;
+  return `<div class="caja" id="avance">${a.viejo?`<p class="suave">Sin conexión. Esto es del ${esc(new Date(a.h).toLocaleString('es-CO',{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}))}</p>`:''}${m&&m.ind?`<h2>Tu meta</h2><p>${esc(m.ind)}: <b>${m.hoy==null?m.base==null?'sin dato todavía':'empezaste en '+esc(v(m.base)):esc(v(m.hoy))}</b>${m.meta==null?'':m.hoy==null&&m.base!=null?'. Tu meta es '+esc(v(m.meta)):' de '+esc(v(m.meta))}</p>${m.hoy==null&&m.base!=null?'<p class="suave">Cuando anotes tu semana, aquí ves cuánto avanzas.</p>':''}${m.hoy==null||m.pct==null?'':barraPct(m.pct,'Tu meta')}`:m?`<h2>Tu meta</h2><p>${m.t?esc(m.t):'Todavía no tienes una meta escrita. Ponla en el sitio completo.'}</p>`:''}<h2>Tu avance: ${a.pct} %</h2>${barraPct(a.pct,'Tu avance')}</div>`;
 }
 const htmlAvance=()=>htmlPreg()+htmlMeta();
 // ----- primer día y guías cortas (tarea 36): el texto y el paso los decide el SOEI. Una a la vez y sin otra pregunta al lado. -----
