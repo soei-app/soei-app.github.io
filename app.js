@@ -20,7 +20,7 @@ async function pide(f,d){
   if(r&&r.ok)return r.r;
   const z=new Error(r&&r.e||'No se pudo. Intenta de nuevo.');z.red=!!(r&&r.reintentar);z.sesion=!!(r&&r.sesion);throw z;
 }
-function cab(t,s){$('tit').textContent=t;$('sub').textContent=s||'';$('salir').hidden=!S}
+function cab(t,s){barra();$('tit').textContent=t;$('sub').textContent=s||'';$('salir').hidden=!S}
 function msg(t,c){const m=$('msg');if(m){m.textContent=t||'';m.className='msg '+(c||'')}}
 function guardaSes(r){S=r;pon(K_SES,r)}
 
@@ -62,6 +62,25 @@ function vCorreo(t){
 function dentro(r){if(r.cambiar)return vCambiar(r.ticket);guardaSes(r);vInicio();enviar()}
 function sinSesion(){if(S)pon(K_SES,null);S=null;vEntrar('Tu sesión terminó. Entra de nuevo.')}
 
+// ----- menú de cinco botones (tarea 35): mismos nombres e íconos del sitio -----
+const MNU=[['inicio','Inicio','M3 11l9-8 9 8v10h-6v-6H9v6H3z'],['vender','Vender','M4 9v6h4l8 5V4L8 9zM19 9a4 4 0 0 1 0 6'],['anotar','Anotar','M4 20l1-5L16 4l4 4L9 19z'],['negocio','Negocio','M3 8h18v12H3zM9 8V5h6v3M3 13h18'],['mas','Más','M4 7h16M4 12h16M4 17h16']];
+const K_VIEJO=()=>'soei-app-menu-viejo|'+S.usuario,K_AVISO=()=>'soei-app-menu-aviso|'+S.usuario,conMenu=()=>!!(S&&S.menu)&&!lee(K_VIEJO(),0);
+function barra(){
+  let n=$('mnu');const on=conMenu()&&(VISTA==='forma'||MNU.some(b=>b[0]===VISTA));document.body.classList.toggle('con-mnu',on);if(!on){if(n)n.remove();return}
+  if(!n){n=document.createElement('nav');n.id='mnu';n.setAttribute('aria-label','Menú');$('main').after(n)}
+  const a=VISTA==='forma'?'anotar':VISTA;n.innerHTML=MNU.map(b=>`<button type="button" data-mnu="${b[0]}"${a===b[0]?' aria-current="page"':''}><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${b[2]}"/></svg><span>${b[1]}</span></button>`).join('')}
+const alSitio=(t,g)=>`<a class="mop" href="${esc(SITIO)}" target="_blank" rel="noopener noreferrer"><span>${esc(t)}<small>${g||'Se abre en el sitio completo'}</small></span></a>`;
+const mBot=(a,t)=>`<button type="button" class="btn g" data-mnu="${a}">${t}</button>`;
+function vMenu(v){
+  if(v==='inicio')return vInicio();
+  if(v==='anotar'&&S.kits.length===1)return vForma(S.kits[0].id);
+  VISTA=v;const M=S.menu,L=M[v]||[];let h='';
+  if(v==='anotar'){cab('Anotar','¿Qué pasó hoy?');h=S.kits.length?`<div class="rejilla">${S.kits.map(k=>`<button type="button" class="btn" data-kit="${esc(k.id)}">${esc(TITULO[k.id]||k.n)}</button>`).join('')}</div>`:'<div class="caja"><p>Todavía no tienes herramientas para anotar desde aquí.</p></div>'}
+  else if(v==='mas'){cab('Más','Tu cuenta y ayuda');h=alSitio('Mi avance')+(M.mensajes?alSitio('Mensajes con Daniel'):'')+alSitio('Mi cuenta')+(S.sinCorreo?'<button type="button" class="btn g" id="bCorreo">Agregar mi correo</button>':'')+htmlInstalar()+mBot('viejo','Volver al menú anterior')}
+  else{cab(v==='vender'?'Vender':'Negocio',v==='vender'?'Para conseguir clientes':'Todo en orden');h=L.length?L.map(x=>alSitio(x[1])).join(''):`<div class="caja"><p>${v==='vender'?'Aquí van tu marca, tus publicaciones, tus precios y tus clientes.':'Aquí van tu agenda, tu inventario, tus gastos y quién te debe.'}</p><p class="suave">Todavía no tienes una herramienta aquí. Se abren según tu plan y lo que nos cuentas de tu negocio.</p></div>`+alSitio('Contar más de mi negocio')}
+  $('main').innerHTML=h;scrollTo(0,0)}
+const htmlAvisoMenu=()=>lee(K_AVISO(),0)?'':`<div class="caja aviso"><p><b>Cambiamos el orden.</b> Ahora todo está en los cinco botones de abajo. Tus datos siguen iguales.</p>${mBot('visto','Entendido')}${mBot('viejo','Volver al menú anterior')}</div>`;
+
 // ----- inicio -----
 const enApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 function htmlInstalar(){
@@ -76,10 +95,13 @@ function htmlCola(){
 }
 const resumen=x=>Object.values(x.v).filter(Boolean).slice(0,3).join(' · ');
 function vInicio(t,c){
-  VISTA='inicio';cab(S.negocio||'Tu negocio','Hola, '+(S.nombre||'')+'. ¿Qué vas a registrar?');
+  VISTA='inicio';
+  if(conMenu()){cab(S.negocio||'Tu negocio','Hola, '+(S.nombre||'')+'.');
+    $('main').innerHTML=`<span class="msg" id="msg" role="status"></span><div id="cola">${htmlCola()}</div>${htmlAvisoMenu()}${S.kits.length?'<div class="caja"><p><b>Anota lo que pasó hoy</b></p><p class="suave">Con eso sube tu avance.</p><button type="button" class="btn" data-mnu="anotar">Anotar</button></div>':''}${htmlCorreo()}${alSitio('Mi siguiente paso y mi meta')}${htmlInstalar()}`;return msg(t,c)}
+  cab(S.negocio||'Tu negocio','Hola, '+(S.nombre||'')+'. ¿Qué vas a registrar?');
   $('main').innerHTML=`<span class="msg" id="msg" role="status"></span><div id="cola">${htmlCola()}</div>${htmlCorreo()}
   ${S.kits.length?`<div class="rejilla">${S.kits.map(k=>`<button type="button" class="btn" data-kit="${esc(k.id)}">${esc(TITULO[k.id]||k.n)}</button>`).join('')}</div>`:'<div class="caja"><p>Todavía no tienes herramientas para registrar desde aquí. Entra al sitio completo.</p></div>'}
-  <a class="btn g" href="${esc(SITIO)}" target="_blank" rel="noopener noreferrer">Abrir el sitio completo</a>${htmlInstalar()}`;
+  <a class="btn g" href="${esc(SITIO)}" target="_blank" rel="noopener noreferrer">Abrir el sitio completo</a>${S.menu?mBot('nuevo','Usar el menú nuevo'):''}${htmlInstalar()}`;
   msg(t,c);
 }
 function pintaCola(){const b=$('cola');if(b&&VISTA==='inicio')b.innerHTML=htmlCola()}
@@ -120,7 +142,7 @@ async function enviar(){
 }
 async function refrescar(){
   if(!S)return;const yo=S.usuario;
-  try{const r=await pide('inicio',{tok:S.tok});if(!S||S.usuario!==yo)return;const cambio=JSON.stringify(r)!==JSON.stringify(S);guardaSes(r);if(cambio&&VISTA==='inicio')vInicio()}
+  try{const r=await pide('inicio',{tok:S.tok});if(!S||S.usuario!==yo)return;const cambio=JSON.stringify(r)!==JSON.stringify(S);guardaSes(r);if(cambio&&VISTA==='inicio')vInicio();else if(cambio&&conMenu()&&['vender','negocio','mas'].includes(VISTA))vMenu(VISTA);else if(cambio&&!conMenu()&&['vender','anotar','negocio','mas'].includes(VISTA))vInicio()}
   catch(e){if(e.sesion&&VISTA!=='forma')sinSesion();else if(!e.red&&!e.sesion&&VISTA==='inicio')msg(e.message,'mal')}
 }
 
@@ -139,11 +161,14 @@ document.addEventListener('submit',async e=>{
 });
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.mnu){const a=b.dataset.mnu,f=$('fReg');if(!S)return;
+    if(a==='visto'){pon(K_AVISO(),1);return vInicio()}if(a==='viejo'||a==='nuevo'){pon(K_VIEJO(),a==='viejo'?1:null);pon(K_AVISO(),1);return vInicio()}
+    if(f&&JSON.stringify(leeForma(f))!==f.dataset.ini&&!confirm('Tienes algo escrito sin guardar. ¿Salir y perderlo?'))return;return vMenu(a)}
   if(b.dataset.kit)return vForma(b.dataset.kit);
   if(b.id==='bOlvide')return vOlvide(($('usuario')||{}).value||(($('fCodigo')||{dataset:{}}).dataset.u));
   if(b.id==='bCorreo')return vCorreo();if(b.id==='bCorreoNo'){pon(K_NO(),Date.now());return vInicio()}
   if(b.id==='bVolver'&&!S)return vEntrar();
-  if(b.id==='bVolver'){const f=$('fReg');if(f&&JSON.stringify(leeForma(f))!==f.dataset.ini&&!confirm('Tienes algo escrito sin guardar. ¿Volver y perderlo?'))return;return vInicio()}
+  if(b.id==='bVolver'){const f=$('fReg');if(f&&JSON.stringify(leeForma(f))!==f.dataset.ini&&!confirm('Tienes algo escrito sin guardar. ¿Volver y perderlo?'))return;return f&&conMenu()&&S.kits.length>1?vMenu('anotar'):vInicio()}
   if(b.id==='bEnviar'){b.disabled=true;await enviar();const q=mia().filter(x=>!x.error).length;if(VISTA==='inicio')msg(q?'Todavía no se pudo enviar. Quedan guardados aquí.':'Listo, todo enviado.',q?'mal':'ok');return}
   if(b.dataset.corrige){const x=mia().find(y=>y.nid===b.dataset.corrige);if(x)vForma(x.kit,x);return}
   if(b.dataset.quita){if(confirm('¿Borrar este registro del celular? No se ha enviado.')){sacaCola(b.dataset.quita);pintaCola()}return}
