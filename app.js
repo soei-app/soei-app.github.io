@@ -5,7 +5,7 @@ const API=window.SOEI_API||SITIO,$=i=>document.getElementById(i);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lee=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},pon=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
 const K_SES='soei-app-ses',K_COLA='soei-app-cola';
-const TITULO={ventas:'Una venta',gastos:'Un gasto',clientes:'Un cliente',agenda:'Una cita',encargos:'Un pedido',cotizaciones:'Una cotización'};
+const TITULO={ventas:'Una venta',gastos:'Un gasto',clientes:'Un cliente',agenda:'Una cita',encargos:'Un pedido',cotizaciones:'Una cotización',insumos:'Un insumo',catalogo:'Un producto con precio',meta:'La meta del mes'},NO_DIA=['catalogo','meta'],diario=()=>S.kits.filter(k=>!NO_DIA.includes(k.id));
 let S=lee(K_SES,null),INSTALA=null,ENVIANDO=false,VISTA='',AVISO='';
 const cola=()=>lee(K_COLA,[]),mia=()=>S?cola().filter(x=>x.u===S.usuario):[];
 const nid=()=>'R-'+[...crypto.getRandomValues(new Uint8Array(4))].map(b=>b.toString(16).padStart(2,'0')).join('');
@@ -22,8 +22,8 @@ async function pide(f,d){
 }
 // ----- «atrás» del celular (tarea 34): cada pantalla deja su marca en el historial y vuelve a la de antes. En el inicio, sale. -----
 let NIV=(history.state||{}).n||0,IGN=0;
-const DE_MAS=['guias','cuenta','ultimos','problema'],BASE=['inicio','entrar'];
-const padre=()=>!S?'entrar':VISTA==='lista'?conMenu()?deBoton(DE):'inicio':VISTA==='editar'?DE?'lista':'ultimos':VISTA==='forma'&&DE?'lista':VISTA==='forma'&&conMenu()&&S.kits.length>1?'anotar':DE_MAS.includes(VISTA)&&conMenu()?'mas':'inicio';
+const DE_MAS=['mensajes','guias','cuenta','ultimos','problema'],BASE=['inicio','entrar'];
+const padre=()=>!S?'entrar':VISTA==='lista'?conMenu()?deBoton(DE):'inicio':VISTA==='editar'?DE?'lista':'ultimos':VISTA==='forma'&&DE?'lista':VISTA==='calendario'&&conMenu()?'negocio':VISTA==='forma'&&conMenu()&&diario().length>1?'anotar':DE_MAS.includes(VISTA)&&conMenu()?'mas':'inicio';
 const hondo=()=>BASE.includes(VISTA)?0:VISTA==='editar'||(VISTA==='forma'&&DE)?conMenu()?3:2:S&&padre()!=='inicio'&&conMenu()?2:1;
 function nivel(){const d=hondo();while(NIV<d)history.pushState({n:++NIV},'');if(NIV>d&&!IGN){IGN=1;history.go(d-NIV);NIV=d}}
 function vuelve(){const p=padre();if(p==='entrar')return vEntrar();if(p==='ultimos')return vUltimos();if(p==='lista')return vLista(DE);return p==='inicio'?vInicio():vMenu(p)}
@@ -75,20 +75,21 @@ function sinSesion(){if(S)pon(K_SES,null);S=null;ponAV(null);vEntrar('Tu sesión
 const MNU=[['inicio','Inicio','M3 11l9-8 9 8v10h-6v-6H9v6H3z'],['vender','Vender','M4 9v6h4l8 5V4L8 9zM19 9a4 4 0 0 1 0 6'],['anotar','Anotar','M4 20l1-5L16 4l4 4L9 19z'],['negocio','Negocio','M3 8h18v12H3zM9 8V5h6v3M3 13h18'],['mas','Más','M4 7h16M4 12h16M4 17h16']];
 const K_VIEJO=()=>'soei-app-menu-viejo|'+S.usuario,K_AVISO=()=>'soei-app-menu-aviso|'+S.usuario,conMenu=()=>!!(S&&S.menu)&&!lee(K_VIEJO(),0);
 function barra(){
-  let n=$('mnu');const on=conMenu()&&(['forma','preg','rev','editar','lista','avisos',...DE_MAS].includes(VISTA)||MNU.some(b=>b[0]===VISTA));document.body.classList.toggle('con-mnu',on);if(!on){if(n)n.remove();return}
+  let n=$('mnu');const on=conMenu()&&(['forma','preg','rev','editar','lista','avisos','calendario',...DE_MAS].includes(VISTA)||MNU.some(b=>b[0]===VISTA));document.body.classList.toggle('con-mnu',on);if(!on){if(n)n.remove();return}
   if(!n){n=document.createElement('nav');n.id='mnu';n.setAttribute('aria-label','Menú');$('main').after(n)}
-  const a=VISTA==='lista'||(DE&&(VISTA==='forma'||VISTA==='editar'))?deBoton(DE):VISTA==='forma'?'anotar':['preg','rev','avisos'].includes(VISTA)?'inicio':DE_MAS.includes(VISTA)||VISTA==='editar'?'mas':VISTA;n.innerHTML=MNU.map(b=>`<button type="button" data-mnu="${b[0]}"${a===b[0]?' aria-current="page"':''}><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${b[2]}"/></svg><span>${b[1]}</span></button>`).join('')}
+  const a=VISTA==='lista'||(DE&&(VISTA==='forma'||VISTA==='editar'))?deBoton(DE):VISTA==='forma'?'anotar':['preg','rev','avisos'].includes(VISTA)?'inicio':VISTA==='calendario'?'negocio':DE_MAS.includes(VISTA)||VISTA==='editar'?'mas':VISTA;n.innerHTML=MNU.map(b=>`<button type="button" data-mnu="${b[0]}"${a===b[0]?' aria-current="page"':''}><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${b[2]}"/></svg><span>${b[1]}</span></button>`).join('')}
 const alSitio=(t,g)=>`<a class="mop" href="${esc(SITIO)}" target="_blank" rel="noopener noreferrer"><span>${esc(t)}<small>${g||'Se abre en el sitio completo'}</small></span></a>`;
 const mBot=(a,t)=>`<button type="button" class="btn g" data-mnu="${a}">${t}</button>`;
 const enApp_=k=>S.kits.some(x=>x.id===k),deBoton=k=>['vender','negocio'].find(b=>((S.menu||{})[b]||[]).some(x=>x[0]===k))||'negocio';
-const alKit=x=>enApp_(x[0])?`<button type="button" class="mop" data-lis="${esc(x[0])}"><span>${esc(x[1])}<small>Ver y anotar aquí</small></span></button>`:alSitio(x[1]);
+const alKit=x=>enApp_(x[0])?`<button type="button" class="mop" data-lis="${esc(x[0])}"><span>${esc(x[1])}<small>Ver y anotar aquí</small></span></button>`:x[0]==='calendario'?aqui('calendario',x[1],'Citas, entregas, cobros y seguimientos'):alSitio(x[1]);
+const aqui=(a,t,g)=>`<button type="button" class="mop" data-mnu="${a}"><span>${esc(t)}<small>${esc(g)}</small></span></button>`;
 const SALIR='<button type="button" class="btn g" id="salir">Salir</button>';
 function vMenu(v){DE='';
   if(v==='inicio')return vInicio();
-  if(v==='anotar'&&S.kits.length===1)return vForma(S.kits[0].id);
+  if(v==='anotar'&&diario().length===1)return vForma(diario()[0].id);
   VISTA=v;const M=S.menu,L=M[v]||[];let h='';
-  if(v==='anotar'){cab('Anotar','¿Qué pasó hoy?');h=S.kits.length?`<div class="rejilla">${S.kits.map(k=>`<button type="button" class="btn" data-kit="${esc(k.id)}">${esc(TITULO[k.id]||k.n)}</button>`).join('')}</div>`:'<div class="caja"><p>Todavía no tienes herramientas para anotar desde aquí.</p></div>'}
-  else if(v==='mas'){cab('Más','Tu cuenta y ayuda');h=alSitio('Mi avance')+(M.mensajes?alSitio('Mensajes con Daniel'):'')+mBot('ultimos','Lo último que guardé')+mBot('problema','Tengo un problema')+(M.guias?mBot('guias','Guías de uso'):'')+(S.sinCorreo?'<button type="button" class="btn g" id="bCorreo">Agregar mi correo</button>':'')+htmlInstalar()+(M.volver?mBot('viejo','Volver al menú anterior'):'')+mBot('cuenta','Mi cuenta')+SALIR}
+  if(v==='anotar'){cab('Anotar','¿Qué pasó hoy?');h=diario().length?`<div class="rejilla">${diario().map(k=>`<button type="button" class="btn" data-kit="${esc(k.id)}">${esc(TITULO[k.id]||k.n)}</button>`).join('')}</div>`:'<div class="caja"><p>Todavía no tienes herramientas para anotar desde aquí.</p></div>'}
+  else if(v==='mas'){cab('Más','Tu cuenta y ayuda');h=alSitio('Mi avance')+(M.mensajes?aqui('mensajes','Mensajes con Daniel','Leer y responder aquí'):'')+mBot('ultimos','Lo último que guardé')+mBot('problema','Tengo un problema')+(M.guias?mBot('guias','Guías de uso'):'')+(S.sinCorreo?'<button type="button" class="btn g" id="bCorreo">Agregar mi correo</button>':'')+htmlInstalar()+(M.volver?mBot('viejo','Volver al menú anterior'):'')+mBot('cuenta','Mi cuenta')+SALIR}
   else{cab(v==='vender'?'Vender':'Negocio',v==='vender'?'Para conseguir clientes':'Todo en orden');h=L.length?L.map(alKit).join(''):`<div class="caja"><p>${v==='vender'?'Aquí van tu marca, tus publicaciones, tus precios y tus clientes.':'Aquí van tu agenda, tu inventario, tus gastos y quién te debe.'}</p><p class="suave">Todavía no tienes una herramienta aquí. Se abren según tu plan y lo que nos cuentas de tu negocio.</p></div>`+alSitio('Contar más de mi negocio')}
   $('main').innerHTML=h;scrollTo(0,0)}
 const htmlAvisoMenu=()=>lee(K_AVISO(),0)?'':`<div class="caja aviso"><p><b>Cambiamos el orden.</b> Ahora todo está en los cinco botones de abajo. Tus datos siguen iguales.</p>${mBot('visto','Entendido')}${S.menu.volver?mBot('viejo','Volver al menú anterior'):''}</div>`;
@@ -103,9 +104,9 @@ function trae(entra,tras){return TURNO=TURNO.then(()=>traeYa(entra,tras)).catch(
 async function traeYa(entra,tras){
   if(!S)return;const yo=S.usuario,a=miAV(),id=a&&a.q?a.q.id:'';
   try{const r=await pide('avance',{tok:S.tok,entra:!!entra,q:id});if(!S||S.usuario!==yo)return;
-    const b=miAV(),q=r.q&&!enCola(r.q.id)?r.q:b&&b.q&&(r.viva||b.q.id!==id)&&!enCola(b.q.id)?b.q:null;ponAV({u:yo,h:Date.now(),pct:r.pct,paso:r.paso,meta:r.meta,q,guia:r.guia||null,av:r.av||[]});campana();if(VISTA==='avisos')vAvisos();
+    const b=miAV(),q=r.q&&!enCola(r.q.id)?r.q:b&&b.q&&(r.viva||b.q.id!==id)&&!enCola(b.q.id)?b.q:null;ponAV({u:yo,h:Date.now(),pct:r.pct,paso:r.paso,meta:r.meta,q,guia:r.guia||null,cam:r.cam||null,av:r.av||[]});campana();if(VISTA==='avisos')vAvisos();
     if(tras){const t=subio(b?b.pct:null);if(VISTA==='inicio')vInicio(tras+' '+t,'ok');else if(VISTA==='forma'&&$('msg').classList.contains('ok'))msg(tras+' '+t,'ok')}else repinta()}
-  catch(e){if(e.sesion){if(!['forma','preg','rev','editar','cuenta','problema'].includes(VISTA))sinSesion()}else if(miAV()){ponAV({...AV,viejo:true});if(!tras)repinta()}}
+  catch(e){if(e.sesion){if(!['forma','preg','rev','editar','cuenta','problema','mensajes'].includes(VISTA))sinSesion()}else if(miAV()){ponAV({...AV,viejo:true});if(!tras)repinta()}}
 }
 /** Lo que cambió al guardar, sin prometer. */
 function subio(de){const a=miAV(),n=a.pct;if(de!=null&&n>de)return `Tu avance subió de ${de} % a ${n} %.`;return `Tu avance va en ${n} %.`+(a.paso.k==='fal'?' Sigue: '+a.paso.t+'.':'')}
@@ -115,10 +116,10 @@ const aBot=(a,t,g)=>`<button type="button" class="btn${g?' g':''}" data-av="${es
 const barraPct=(n,t)=>`<progress max="100" value="${Math.max(0,Math.min(100,n))}" aria-label="${esc(t)}"></progress>`;
 function htmlPaso(){
   const a=miAV(),p=a&&a.paso||{k:'anotar'},c=(t,s,b)=>`<div class="caja" id="paso"><h2>Tu siguiente paso</h2><p><b>${esc(t)}</b></p>${s?`<p class="suave">${esc(s)}</p>`:''}${b}</div>`;
-  if(p.k==='mensajes')return c(p.n>1?`Daniel te escribió ${p.n} mensajes`:'Daniel te escribió','Se leen en el sitio completo.',aSitio('Leer en el sitio'));
+  if(p.k==='mensajes')return c(p.n>1?`Daniel te escribió ${p.n} mensajes`:'Daniel te escribió','','<button type="button" class="btn" data-mnu="mensajes">Leer</button>');
   if(p.k==='rev'&&!mia().some(x=>x.f==='revision'))return c('Cuéntanos cómo te fue esta semana','Son tres preguntas cortas.',aBot('rev','Hacer mi revisión'));
-  if(p.k==='fal'){const k=!p.r&&S.kits.some(x=>x.id===p.kit);return c(p.t,'Para mejorar en '+p.a+'.'+(k?'':' Se hace en el sitio completo.'),k?`<button type="button" class="btn" data-kit="${esc(p.kit)}">Anotar</button>`:aSitio('Abrir el sitio'))}
-  return conMenu()&&S.kits.length?c('Anota lo que pasó hoy','Con eso sube tu avance.','<button type="button" class="btn" data-mnu="anotar">Anotar</button>'):'';
+  if(p.k==='fal'){const k=!p.r&&S.kits.some(x=>x.id===p.kit);return c(p.t,(p.por||'Para mejorar en '+p.a+'.')+(k?'':' Se hace en el sitio completo.'),k?`<button type="button" class="btn" data-kit="${esc(p.kit)}">Anotar</button>`:aSitio('Abrir el sitio'))}
+  return conMenu()&&diario().length?c('Anota lo que pasó hoy','Con eso sube tu avance.','<button type="button" class="btn" data-mnu="anotar">Anotar</button>'):'';
 }
 /** Lo que se toca de una vez va en el inicio; lo que se escribe abre su pantalla. */
 function htmlPreg(){
@@ -134,7 +135,10 @@ function htmlMeta(){
   const a=miAV();if(!a)return '';const m=a.meta,v=n=>/^Ventas/.test(m.ind)?plata(n):Number(n).toLocaleString('es-CO');
   return `<div class="caja" id="avance">${a.viejo?`<p class="suave">Sin conexión. Esto es del ${esc(new Date(a.h).toLocaleString('es-CO',{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}))}</p>`:''}${m&&m.ind?`<h2>Tu meta</h2><p>${esc(m.ind)}: <b>${m.hoy==null?m.base==null?'sin dato todavía':'empezaste en '+esc(v(m.base)):esc(v(m.hoy))}</b>${m.meta==null?'':m.hoy==null&&m.base!=null?'. Tu meta es '+esc(v(m.meta)):' de '+esc(v(m.meta))}</p>${m.hoy==null&&m.base!=null?'<p class="suave">Cuando anotes tu semana, aquí ves cuánto avanzas.</p>':''}${m.hoy==null||m.pct==null?'':barraPct(m.pct,'Tu meta')}`:m?`<h2>Tu meta</h2><p>${m.t?esc(m.t):'Todavía no tienes una meta escrita. Ponla en el sitio completo.'}</p>`:''}<h2>Tu avance: ${a.pct} %</h2>${barraPct(a.pct,'Tu avance')}</div>`;
 }
-const htmlAvance=()=>htmlPreg()+htmlMeta();
+const htmlAvance=()=>htmlPreg()+htmlMeta()+htmlRuta();
+/** Ruta de avance (tarea 40): lo que ganó sale una vez; después, en qué va. */
+function htmlLogro(){const c=miAV()&&AV.cam,g=c&&c.logro;if(!g)return '';ponAV({...AV,cam:{...c,logro:null}});pide('camino',{tok:S.tok}).catch(()=>{});setTimeout(()=>scrollTo(0,0));return `<div class="caja aviso" id="logro"><p><b>${esc(g.t)}</b></p><p>${esc(g.q)}</p><p class="suave">Ahora vas en: ${esc(g.et)}.</p></div>`}
+function htmlRuta(){const c=miAV()&&AV.cam;if(!c||!c.mar.length)return '';return `<div class="caja" id="ruta"><h2>Tu ruta</h2>${c.meta?`<p>Tu meta: <b>${esc(c.meta)}</b></p>`:''}${c.mar.map(m=>`<p><b>${esc(m.m)}</b>: vas en ${esc(m.et)}</p>${barraPct(m.pct,'Lo básico de '+m.m)}`).join('')}${c.cerradas.length?`<details><summary>Lo que se abre después</summary>${c.cerradas.map(x=>`<p><b>${esc(x.n)}</b><br><span class="suave">${esc(x.t)}</span></p>`).join('')}</details>`:''}</div>`}
 // ----- primer día y guías cortas (tarea 36): el texto y el paso los decide el SOEI. Una a la vez y sin otra pregunta al lado. -----
 const guiaYa=()=>{const g=miAV()&&AV.guia;return g&&(g.k!=='dia'||conMenu())?g:null},gBot=(a,t,g)=>`<button type="button" class="btn${g?' g':''}" data-gd="${esc(a)}">${esc(t)}</button>`;
 function htmlGuia(G){
@@ -192,7 +196,7 @@ async function revisa(f){
 function toca(b){const f=b.form,g=b.closest('.ops'),h=(b.closest('.grupo')||f),v=h.querySelector('input[type=hidden]'),m=h.dataset.multi;
   if(!m)g.querySelectorAll('[data-op]').forEach(x=>x!==b&&x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');
   v.value=[...g.querySelectorAll('[aria-pressed=true]')].map(x=>x.dataset.op).join(', ');if(v.name==='pide')$('rAy').hidden=v.value!=='Sí'}
-const sucio=()=>{const f=$('fReg')||$('fPreg')||$('fRev')||$('fProb')||$('fClave');return !!f&&JSON.stringify(leeForma(f))!==f.dataset.ini};
+const sucio=()=>{const f=$('fReg')||$('fMsj')||$('fPreg')||$('fRev')||$('fProb')||$('fClave');return !!f&&JSON.stringify(leeForma(f))!==f.dataset.ini};
 
 // ----- inicio -----
 const enApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -210,11 +214,11 @@ const resumen=x=>Object.values(x.v).filter(Boolean).slice(0,3).join(' · ');
 function vInicio(t,c){if(!t&&AVISO){t=AVISO;c='mal';AVISO=''}
   VISTA='inicio';DE='';
   if(conMenu()){cab(S.negocio||'Tu negocio','Hola, '+(S.nombre||'')+'.');
-    $('main').innerHTML=`<span class="msg" id="msg" role="status"></span><div id="cola">${htmlCola()}</div>${guiaYa()?htmlGuia(guiaYa())+htmlMeta():htmlAvisoMenu()+htmlPaso()+htmlAvance()+htmlCorreo()}${htmlInstalar()}`;return msg(t,c)}
+    $('main').innerHTML=`<span class="msg" id="msg" role="status"></span><div id="cola">${htmlCola()}</div>${guiaYa()?htmlGuia(guiaYa())+htmlMeta():htmlAvisoMenu()+htmlLogro()+htmlPaso()+htmlAvance()+htmlCorreo()}${htmlInstalar()}`;return msg(t,c)}
   cab(S.negocio||'Tu negocio','Hola, '+(S.nombre||'')+'. ¿Qué vas a registrar?');
   $('main').innerHTML=`<span class="msg" id="msg" role="status"></span><div id="cola">${htmlCola()}</div>
-  ${S.kits.length?`<div class="rejilla">${S.kits.map(k=>`<button type="button" class="btn" data-kit="${esc(k.id)}">${esc(TITULO[k.id]||k.n)}</button>`).join('')}</div>`:'<div class="caja"><p>Todavía no tienes herramientas para registrar desde aquí. Entra al sitio completo.</p></div>'}
-  ${guiaYa()?htmlGuia(guiaYa())+htmlMeta():(miAV()?htmlPaso():'')+htmlAvance()}
+  ${diario().length?`<div class="rejilla">${diario().map(k=>`<button type="button" class="btn" data-kit="${esc(k.id)}">${esc(TITULO[k.id]||k.n)}</button>`).join('')}</div>`:'<div class="caja"><p>Todavía no tienes herramientas para registrar desde aquí. Entra al sitio completo.</p></div>'}
+  ${guiaYa()?htmlGuia(guiaYa())+htmlMeta():(miAV()?htmlLogro()+htmlPaso():'')+htmlAvance()}
   <a class="btn g" href="${esc(SITIO)}" target="_blank" rel="noopener noreferrer">Abrir el sitio completo</a>${htmlCorreo()}${mBot('ultimos','Lo último que guardé')}${mBot('cuenta','Mi cuenta')}${mBot('problema','Tengo un problema')}${S.menu?mBot('nuevo','Usar el menú nuevo'):''}${htmlInstalar()}${SALIR}`;
   msg(t,c);
 }
@@ -257,13 +261,13 @@ async function enviar(){
 async function refrescar(){
   if(!S)return;const yo=S.usuario;
   try{const r=await pide('inicio',{tok:S.tok});if(!S||S.usuario!==yo)return;const cambio=JSON.stringify(r)!==JSON.stringify(S);guardaSes(r);if(cambio&&VISTA==='inicio')repinta();else if(cambio&&conMenu()&&['vender','negocio','mas'].includes(VISTA))vMenu(VISTA);else if(cambio&&!conMenu()&&['vender','anotar','negocio','mas'].includes(VISTA))vInicio()}
-  catch(e){if(e.sesion&&!['forma','preg','rev','editar','cuenta','problema'].includes(VISTA))sinSesion();else if(!e.red&&!e.sesion&&VISTA==='inicio')msg(e.message,'mal')}
+  catch(e){if(e.sesion&&!['forma','preg','rev','editar','cuenta','problema','mensajes'].includes(VISTA))sinSesion();else if(!e.red&&!e.sesion&&VISTA==='inicio')msg(e.message,'mal')}
 }
 
 document.addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target,b=f.querySelector('button.btn');
   if(f.id==='fBusca'){LIS.q=$('busca').value.trim();LIS.p=1;LIS.est='';return vLista(DE)}
-  if(f.id==='fReg')return f.dataset.ed?corrige(f):guardar(f);if(f.id==='fProb')return problema(f);if(f.id==='fClave')return cambiaClave(f);if(f.id==='fRev')return revisa(f);
+  if(f.id==='fMsj')return msjManda(f);if(f.id==='fReg')return f.dataset.ed?corrige(f):guardar(f);if(f.id==='fProb')return problema(f);if(f.id==='fClave')return cambiaClave(f);if(f.id==='fRev')return revisa(f);
   if(f.id==='fPreg'){const v=leeForma(f),q=miAV()&&AV.q;if(!q)return vInicio('Esa pregunta ya se había respondido. Quedó la respuesta que estaba.','ok');if(!v.valor)return msg('Escribe o toca una respuesta antes de guardar.','mal');return contesta({...v,...(q.saldo!=null?{saldo:q.saldo}:{})})}
   if((f.id==='fCambiar'||f.id==='fCodigo')&&$('c1').value!==$('c2').value)return msg('Las contraseñas no coinciden.','mal');
   if(b.disabled)return;b.disabled=true;msg(f.id==='fOlvide'||f.id==='fCorreo'?'Enviando…':f.id==='fEntrar'?'Entrando…':'Revisando…');
@@ -290,9 +294,10 @@ document.addEventListener('click',async e=>{
   if(b.dataset.av){const a=b.dataset.av,q=miAV()&&AV.q;if(!S)return;if(a==='rev')return vRev();if(!q)return;if(a==='abre')return vPreg(q);return contesta(a==='c'?{accion:'confirmar'}:a.startsWith('v|')?{valor:a.slice(2)}:{accion:a})}
   if(b.dataset.mnu){const a=b.dataset.mnu;if(!S)return;
     if(a==='visto'){pon(K_AVISO(),1);return vInicio()}if(a==='viejo'||a==='nuevo'){pon(K_VIEJO(),a==='viejo'?1:null);pon(K_AVISO(),1);return vInicio()}
-    if(sucio()&&!confirm('Tienes algo escrito sin guardar. ¿Salir y perderlo?'))return;const o={guias:vGuias,cuenta:vCuenta,ultimos:vUltimos,problema:vProblema}[a];return o?o():vMenu(a)}
+    if(sucio()&&!confirm('Tienes algo escrito sin guardar. ¿Salir y perderlo?'))return;const o={calendario:vCal,mensajes:vMsj,guias:vGuias,cuenta:vCuenta,ultimos:vUltimos,problema:vProblema}[a];return o?o():vMenu(a)}
   if(b.id==='camp'){if(!S||VISTA==='avisos')return;if(sucio()&&!confirm('Tienes algo escrito sin guardar. ¿Salir y perderlo?'))return;return vAvisos()}
   if(b.dataset.avi)return S&&avisoVa(b.dataset.avi);
+  if(b.dataset.cp){CALP=+b.dataset.cp;return calPinta()}if(b.dataset.ck)return aKit(b.dataset.ck);if(b.id==='msjMas'){MSJN+=8;return msjPinta()}
   if(b.dataset.lis){LIS=null;return vLista(b.dataset.lis)}
   if(b.dataset.lp){LIS.p=+b.dataset.lp;return vLista(DE)}
   if(b.dataset.le!==undefined){LIS.est=LIS.est===b.dataset.le?'':b.dataset.le;LIS.p=1;return vLista(DE)}
@@ -345,7 +350,7 @@ let DE='',LIS=null;const filas=()=>VISTA==='lista'?LIS&&LIS.L||[]:ULT&&ULT.L||[]
 const fichaHTML=(x,t,s,d)=>`<div class="caja"><p><b>${t}</b> <span class="suave">${esc(s)}</span></p>${d?`<p>${esc(d)}</p>`:''}<div class="fila"><button type="button" class="lnk" data-ed="${esc(x.id)}">Corregir</button><button type="button" class="lnk" data-ub="${esc(x.id)}">Borrar</button></div></div>`;
 const dia=f=>f===hoy()?'Hoy':f===diaMas(1)?'Mañana':String(f).split('-').reverse().join('/'),diaMas=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 /** Un renglón: quién o qué, el dato que más importa y su señal. */
-function lisFila(x){const v=x.v,n={ventas:v.que||v.cliente,gastos:v.concepto,clientes:v.nombre}[x.kit]||v.cliente||'Sin nombre',s={ventas:[v.valor!==''&&plata(v.valor),v.pago],gastos:[v.valor!==''&&plata(v.valor),v.tipo],clientes:[v.compro,v.estado],agenda:[v.fecha&&dia(v.fecha)+(v.hora?', '+v.hora:''),v.servicio,v.estado],encargos:[v.pedido,v.entrega&&'Entrega: '+dia(v.entrega),v.estado],cotizaciones:[v.trabajo,v.valor!==''&&plata(v.valor),v.estado]}[x.kit]||[];
+function lisFila(x){const v=x.v,n={ventas:v.que||v.cliente,gastos:v.concepto,clientes:v.nombre,insumos:v.insumo,catalogo:v.item,meta:v.mes}[x.kit]||v.cliente||'Sin nombre',s={ventas:[v.valor!==''&&plata(v.valor),v.pago],gastos:[v.valor!==''&&plata(v.valor),v.tipo],clientes:[v.compro,v.estado],agenda:[v.fecha&&dia(v.fecha)+(v.hora?', '+v.hora:''),v.servicio,v.estado],encargos:[v.pedido,v.entrega&&'Entrega: '+dia(v.entrega),v.estado],cotizaciones:[v.trabajo,v.valor!==''&&plata(v.valor),v.estado],insumos:[v.hay!==''&&'Hay '+v.hay+(v.unidad?' '+v.unidad:''),v.minimo!==''&&'Mínimo '+v.minimo,v.hay!==''&&v.minimo!==''&&+v.hay<=+v.minimo&&'Hay que comprar'],catalogo:[v.precio!==''&&plata(v.precio),v.detalle,v.tiempo],meta:[v.indicador,v.meta!==''&&(/^Ventas/.test(v.indicador)?plata(v.meta):Number(v.meta).toLocaleString('es-CO')),v.resultado!==''&&'Resultado: '+(/^Ventas/.test(v.indicador)?plata(v.resultado):Number(v.resultado).toLocaleString('es-CO'))]}[x.kit]||[];
   return fichaHTML(x,esc(n),v.fecha&&x.kit!=='agenda'?dia(v.fecha):'',s.filter(Boolean).join(' · '))}
 async function vLista(kit,t){
   const k=S.kits.find(x=>x.id===kit);if(!k)return vInicio();if(!LIS||LIS.kit!==kit)LIS={kit,q:'',est:'',p:1,L:null};const yo=S.usuario,Q=LIS,turno=Q.n_=(Q.n_||0)+1;
@@ -358,7 +363,7 @@ function lisPinta(t){const Q=LIS,y=scrollY,largo=Q.total>10;
   ${Q.L.map(lisFila).join('')||`<div class="caja"><p>${Q.q||Q.est?'No encontramos nada así. Prueba con otra palabra.':'Todavía no has anotado nada aquí. Toca «Anotar» para empezar.'}</p></div>`}
   ${Q.pags>1?`<div class="pags"><button type="button" class="btn g" data-lp="${Q.p-1}"${Q.p>1?'':' disabled'}>Anterior</button><span>${Q.p} de ${Q.pags}</span><button type="button" class="btn g" data-lp="${Q.p+1}"${Q.p<Q.pags?'':' disabled'}>Siguiente</button></div>`:''}${VOLVER}`;msg(t,'ok');if(t)scrollTo(0,0);else scrollTo(0,Q.vio===Q.p?y:0);Q.vio=Q.p}
 // ----- campanita (tarea 42): junta lo que ya calcula el SOEI. Uno por asunto, máximo 5, y se va cuando se resuelve. -----
-const K_VIO=()=>'soei-app-vio'+(S.menu?'-m':'')+'|'+S.usuario,misKits=()=>S.menu?S.menu.vender.concat(S.menu.negocio):S.kits.map(k=>[k.id,k.n]);
+const K_VIO=()=>'soei-app-vio'+(S.menu?'-m':'')+'|'+S.usuario,misKits=()=>S.menu?S.menu.vender.concat(S.menu.negocio):S.kits.filter(k=>!['insumos',...NO_DIA].includes(k.id)).map(k=>[k.id,k.n]);
 function avisos(){
   if(!S)return [];const a=miAV(),p=a&&a.paso||{},M=diaMas(1);let vio=lee(K_VIO(),null);if(!vio){vio=misKits().map(x=>x[0]);pon(K_VIO(),vio)}
   const L=(a&&a.av||[]).filter(x=>x.k!=='cita'||x.f===hoy()||x.f===M).map(x=>x.k==='cita'?{...x,g:x.f===hoy()?2:5,id:'cita|'+x.f,t:(x.f===hoy()?'Hoy tienes ':'Mañana tienes ')+x.t}:{...x,id:x.k});
@@ -370,11 +375,28 @@ function campana(){const c=$('camp'),n=$('campN');c.hidden=!S;if(!S)return;const
 function vAvisos(){
   VISTA='avisos';DE='';cab('Avisos','Lo que espera por ti.');const L=avisos(),a=miAV();
   $('main').innerHTML=`<span class="msg" id="msg" role="status"></span>${a&&a.viejo?'<p class="suave">Sin conexión. Puede faltar algo nuevo.</p>':''}${L.slice(0,5).map(x=>`<button type="button" class="mop" data-avi="${esc(x.id)}"><span>${esc(x.t)}<small>${esc(x.d)}</small></span></button>`).join('')||'<div class="caja"><p><b>Estás al día.</b></p><p class="suave">Cuando haya algo por hacer, sale aquí.</p></div>'}${L.length>5?`<p class="suave">Hay ${L.length-5} más. Salen cuando resuelvas estos.</p>`:''}${VOLVER}`;scrollTo(0,0)}
-function aKit(k){if(enApp_(k)){LIS=null;return vLista(k)}return navigator.onLine===false?msg('Esto se abre en el sitio y necesita internet.','mal'):abreSitio()}
+function aKit(k){if(k==='mensajes')return vMsj();if(k==='calendario')return vCal();if(enApp_(k)){LIS=null;return vLista(k)}return navigator.onLine===false?msg('Esto se abre en el sitio y necesita internet.','mal'):abreSitio()}
 function avisoVa(id){const [a,k]=id.split('|'),x=avisos().find(y=>y.id===id);if(!x)return vAvisos();
   if(a==='rev')return vRev();if(a==='q'){vInicio();const e=$('preg');return e&&e.scrollIntoView({block:'center'})}
   if(a==='paso'){const p=AV.paso;return !p.r&&enApp_(p.kit)?vForma(p.kit):aKit('')}
   if(a==='kit'){pon(K_VIO(),lee(K_VIO(),[]).concat(k));campana();return aKit(k)}return aKit(x.ir)}
+// ----- calendario y mensajes dentro de la app (tarea 42, partes 2 y 3) -----
+let CALD=null,CALP=1,MSJ=null,MSJN=8,MSJU='';
+async function vCal(){VISTA='calendario';DE='';CALP=1;cab('Calendario','Los próximos 30 días y lo atrasado.');$('main').innerHTML='<span class="msg" id="msg" role="status">Cargando…</span>'+VOLVER;const yo=S.usuario;
+  try{const r=await pide('calendario',{tok:S.tok});if(!S||S.usuario!==yo||VISTA!=='calendario')return;CALD=r;calPinta()}catch(e){if(e.sesion)return sinSesion();if(VISTA==='calendario')msg(e.message,'mal')}}
+function calPinta(){const L=CALD.L,n=Math.max(1,Math.ceil(L.length/8));let u='';CALP=Math.min(n,Math.max(1,CALP));
+  $('main').innerHTML=`<span class="msg" id="msg" role="status"></span>${L.slice((CALP-1)*8,CALP*8).map(x=>{const g=x.tarde?'Atrasado':dia(x.f),h=g===u?'':`<h2>${esc(g)}</h2>`;u=g;return h+`<button type="button" class="mop" data-ck="${esc(x.k)}"><span>${esc((x.h?x.h+' · ':'')+x.t)}<small>${esc([x.tipo,x.tarde&&dia(x.f),x.d].filter(Boolean).join(' · '))}</small></span></button>`}).join('')||'<div class="caja"><p><b>No tienes nada en los próximos 30 días.</b></p><p class="suave">Aquí salen tus citas, entregas, cobros y seguimientos cuando les pones fecha.</p></div>'}
+  ${n>1?`<div class="pags"><button type="button" class="btn g" data-cp="${CALP-1}"${CALP>1?'':' disabled'}>Anterior</button><span>${CALP} de ${n}</span><button type="button" class="btn g" data-cp="${CALP+1}"${CALP<n?'':' disabled'}>Siguiente</button></div>`:''}${VOLVER}`;scrollTo(0,0)}
+async function vMsj(){VISTA='mensajes';DE='';MSJN=8;cab('Mensajes con Daniel','Solo los ven tú y Daniel.');$('main').innerHTML='<span class="msg" id="msg" role="status">Cargando…</span>'+VOLVER;const yo=S.usuario;
+  try{const r=await pide('mensajes',{tok:S.tok});if(!S||S.usuario!==yo||VISTA!=='mensajes')return;MSJ=r;MSJU='';msjPinta();if(miAV()&&AV.paso.k==='mensajes'||avisos().some(x=>x.id==='mensajes'))trae(false)}catch(e){if(e.sesion)return sinSesion();if(VISTA==='mensajes')msg(e.message,'mal')}}
+function msjPinta(t){const L=MSJ.lista,x=$('fMsj')?$('fMsj').texto.value:'';
+  $('main').innerHTML=`${L.length>MSJN?'<button type="button" class="btn g" id="msjMas">Ver anteriores</button>':''}${L.slice(-MSJN).map(m=>`<div class="caja${m.mio?' mio':''}"><p><b>${esc(m.mio?'Tú':m.quien)}</b> <span class="suave">${esc(m.f)}</span></p><p class="largo">${esc(m.t)}</p></div>`).join('')||'<div class="caja"><p>Todavía no hay mensajes. Escríbele a Daniel lo que necesites.</p></div>'}
+  <form class="caja" id="fMsj"><label>Tu mensaje<textarea name="texto" rows="3" maxlength="1500"></textarea></label><p class="suave">No escribas contraseñas ni datos de tus clientes.</p><button class="btn">Enviar</button><span class="msg" id="msg" role="status"></span></form>${VOLVER}`;
+  const f=$('fMsj');f.dataset.ini=JSON.stringify(leeForma(f));if(x&&!t)f.texto.value=x;if(t){msg(t,'ok');$('msg').scrollIntoView({block:'center'})}else if(!x)f.scrollIntoView({block:'end'})}
+/** Sin internet no se envía ni se pierde: el texto queda escrito. El número evita que un reintento salga dos veces. */
+async function msjManda(f){const t=f.texto.value.trim(),b=f.querySelector('button.btn');if(b.disabled)return;if(!t)return msg('Escribe el mensaje.','mal');b.disabled=true;msg('Enviando…');const yo=S.usuario,k=MSJU&&MSJU.t===t?MSJU:MSJU={t,n:nid()};
+  try{const r=await pide('mensaje',{tok:S.tok,t,nid:k.n});if(!S||S.usuario!==yo)return;MSJ=r;MSJU='';if(f.isConnected)msjPinta('Enviado. Daniel te responde por aquí.')}
+  catch(e){if(e.sesion)return sinSesion();if(f.isConnected){b.disabled=false;msg(e.message+(e.red?' Tu mensaje sigue aquí: intenta otra vez.':''),'mal')}}}
 const PANT=['Inicio','Anotar','Lo último que guardé','Mi cuenta','El sitio completo','Otra'];
 function vProblema(){
   VISTA='problema';cab('Tengo un problema','Le llega a Daniel.');
