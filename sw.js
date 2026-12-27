@@ -1,5 +1,5 @@
 // Guarda solo las pantallas de la app. Nunca guarda datos ni respuestas del SOEI.
-const V='soei-app-3',F=['./','index.html','app.css','app.js','manifest.webmanifest','icono-180.png','icono-192.png','icono-512.png','icono-mask-512.png'];
+const V='soei-app-4',F=['./','index.html','app.css','app.js','manifest.webmanifest','icono-180.png','icono-192.png','icono-512.png','icono-mask-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(L=>Promise.all(L.filter(k=>k.startsWith('soei-app-')&&k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{

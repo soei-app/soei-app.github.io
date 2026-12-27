@@ -36,3 +36,12 @@ input,select{width:100%;min-height:50px;border:1.5px solid var(--line);border-ra
 summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 details .campos{padding-top:4px}
 .campos{display:grid;gap:12px}
+.ops{display:grid;gap:10px}
+.ops [aria-pressed=true]{background:var(--sky);border-color:var(--blue)}
+.fila{display:flex;flex-wrap:wrap;gap:4px 18px}
+.fila .lnk{color:var(--deep)}
+.grupo{display:grid;gap:10px}
+progress{appearance:none;width:100%;height:12px;border:0;border-radius:99px;background:var(--sky);overflow:hidden}
+progress::-webkit-progress-bar{background:var(--sky)}
+progress::-webkit-progress-value{background:var(--blue)}
+progress::-moz-progress-bar{background:var(--blue)}
