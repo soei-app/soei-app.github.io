@@ -22,12 +22,13 @@ async function pide(f,d){
 }
 // ----- «atrás» del celular (tarea 34): cada pantalla deja su marca en el historial y vuelve a la de antes. En el inicio, sale. -----
 let NIV=(history.state||{}).n||0,IGN=0;
+const esSrv=()=>VISTA==='srv'||VISTA==='esrv'; // tarea 58
 const DE_MAS=['archivos','mensajes','guias','cuenta','ultimos','problema','mis'],BASE=['inicio','entrar'];
 const CV=['clis','cli','ecli','cmsg','cmov'],deCli=()=>!!DC&&(VISTA==='forma'||VISTA==='editar'); // tarea 59a: DC = forma abierta desde una ficha
-const padre=()=>!S?'entrar':deCli()||VISTA==='cmsg'||VISTA==='cmov'?'cli':VISTA==='cli'?'clis':VISTA==='ecli'?ECL.de:VISTA==='clis'?conMenu()?'negocio':'inicio':VISTA==='preg'&&PMIS?'mis':VISTA==='lista'?conMenu()?deBoton(DE):'inicio':VISTA==='editar'?DE?'lista':'ultimos':VISTA==='forma'&&DE?'lista':VISTA==='calendario'&&conMenu()?'negocio':VISTA==='forma'&&conMenu()&&diario().length>1?'anotar':DE_MAS.includes(VISTA)&&conMenu()?'mas':'inicio';
-const hondo=()=>BASE.includes(VISTA)?0:CV.includes(VISTA)||deCli()?(conMenu()?1:0)+(VISTA==='clis'?1:VISTA==='cli'||VISTA==='ecli'&&ECL.de==='clis'?2:3):VISTA==='preg'&&PMIS?conMenu()?3:2:VISTA==='editar'||(VISTA==='forma'&&DE)?conMenu()?3:2:S&&padre()!=='inicio'&&conMenu()?2:1;
+const padre=()=>!S?'entrar':deCli()||VISTA==='cmsg'||VISTA==='cmov'?'cli':VISTA==='cli'?'clis':VISTA==='ecli'?ECL.de:VISTA==='esrv'?'srv':VISTA==='srv'?conMenu()?'negocio':'inicio':VISTA==='clis'?conMenu()?'negocio':'inicio':VISTA==='preg'&&PMIS?'mis':VISTA==='lista'?conMenu()?deBoton(DE):'inicio':VISTA==='editar'?DE?'lista':'ultimos':VISTA==='forma'&&DE?'lista':VISTA==='calendario'&&conMenu()?'negocio':VISTA==='forma'&&conMenu()&&diario().length>1?'anotar':DE_MAS.includes(VISTA)&&conMenu()?'mas':'inicio';
+const hondo=()=>BASE.includes(VISTA)?0:CV.includes(VISTA)||deCli()?(conMenu()?1:0)+(VISTA==='clis'?1:VISTA==='cli'||VISTA==='ecli'&&ECL.de==='clis'?2:3):VISTA==='preg'&&PMIS?conMenu()?3:2:VISTA==='esrv'||VISTA==='editar'||(VISTA==='forma'&&DE)?conMenu()?3:2:S&&padre()!=='inicio'&&conMenu()?2:1;
 function nivel(){const d=hondo();while(NIV<d)history.pushState({n:++NIV},'');if(NIV>d&&!IGN){IGN=1;history.go(d-NIV);NIV=d}}
-function vuelve(){const p=padre();if(p==='entrar')return vEntrar();if(p==='mis')return vMis();if(p==='ultimos')return vUltimos();if(p==='lista')return vLista(DE);if(p==='clis')return vClis();if(p==='cli')return vFicha(FIC.id);return p==='inicio'?vInicio():vMenu(p)}
+function vuelve(){const p=padre();if(p==='entrar')return vEntrar();if(p==='mis')return vMis();if(p==='ultimos')return vUltimos();if(p==='lista')return vLista(DE);if(p==='clis')return vClis();if(p==='srv')return vSrv();if(p==='cli')return vFicha(FIC.id);return p==='inicio'?vInicio():vMenu(p)}
 addEventListener('popstate',e=>{const n=(e.state||{}).n||0;if(IGN){IGN=0;NIV=n;return nivel()}
   if(n>=NIV){NIV=n;return nivel()}NIV=n;if(sucio()&&!confirm('Tienes algo escrito sin guardar. ¿Volver y perderlo?'))return nivel();vuelve()});
 function cab(t,s){if(VISTA!=='forma'&&VISTA!=='editar')DC='';barra();nivel();$('tit').textContent=t;$('sub').textContent=s||'';campana()}
@@ -78,7 +79,7 @@ const K_VIEJO=()=>'soei-app-menu-viejo|'+S.usuario,K_AVISO=()=>'soei-app-menu-av
 function barra(){
   let n=$('mnu');const on=conMenu()&&(['forma','preg','rev','editar','lista','avisos','calendario',...DE_MAS,...CV].includes(VISTA)||MNU.some(b=>b[0]===VISTA));document.body.classList.toggle('con-mnu',on);if(!on){if(n)n.remove();return}
   if(!n){n=document.createElement('nav');n.id='mnu';n.setAttribute('aria-label','Menú');$('main').after(n)}
-  const a=CV.includes(VISTA)||deCli()?'negocio':VISTA==='lista'||(DE&&(VISTA==='forma'||VISTA==='editar'))?deBoton(DE):VISTA==='forma'?'anotar':['preg','rev','avisos'].includes(VISTA)?'inicio':VISTA==='calendario'?'negocio':DE_MAS.includes(VISTA)||VISTA==='editar'?'mas':VISTA;n.innerHTML=MNU.map(b=>`<button type="button" data-mnu="${b[0]}"${a===b[0]?' aria-current="page"':''}><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${b[2]}"/></svg><span>${b[1]}</span></button>`).join('')}
+  const a=CV.includes(VISTA)||esSrv()||deCli()?'negocio':VISTA==='lista'||(DE&&(VISTA==='forma'||VISTA==='editar'))?deBoton(DE):VISTA==='forma'?'anotar':['preg','rev','avisos'].includes(VISTA)?'inicio':VISTA==='calendario'?'negocio':DE_MAS.includes(VISTA)||VISTA==='editar'?'mas':VISTA;n.innerHTML=MNU.map(b=>`<button type="button" data-mnu="${b[0]}"${a===b[0]?' aria-current="page"':''}><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${b[2]}"/></svg><span>${b[1]}</span></button>`).join('')}
 const alSitio=(t,g)=>`<a class="mop" href="${esc(SITIO)}" target="_blank" rel="noopener noreferrer"><span>${esc(t)}<small>${g||'Se abre en el sitio completo'}</small></span></a>`;
 const mBot=(a,t)=>`<button type="button" class="btn g" data-mnu="${a}">${t}</button>`;
 const enApp_=k=>S.kits.some(x=>x.id===k),deBoton=k=>k==='clientes'&&S.clis?'negocio':['vender','negocio'].find(b=>((S.menu||{})[b]||[]).some(x=>x[0]===k))||'negocio';
@@ -137,7 +138,7 @@ async function traeYa(entra,tras){
   try{const r=await pide('avance',{tok:S.tok,entra:!!entra,pin:true,q:a&&a.pin?a.pin.q?a.pin.q.id:'':id,salta:enviando()});if(!S||S.usuario!==yo)return;
     const b=miAV(),q=r.q&&!enCola(r.q.id)?r.q:b&&b.q&&(r.viva||b.q.id!==id)&&!enCola(b.q.id)?b.q:null;ponAV({u:yo,h:Date.now(),pct:r.pct,paso:r.paso,meta:r.meta,q,guia:r.guia||null,cam:r.cam||null,av:r.av||[],pin:r.pin||null,cli:r.cli||undefined});campana();if(VISTA==='avisos')vAvisos();
     if(tras){const t=subio(b?b.pct:null);if(VISTA==='inicio')vInicio(tras+' '+t,'ok');else if(VISTA==='forma'&&$('msg').classList.contains('ok'))msg(tras+' '+t,'ok')}else repinta()}
-  catch(e){if(e.sesion){if(!['forma','preg','rev','editar','cuenta','problema','mensajes','ecli','cmsg','cmov'].includes(VISTA))sinSesion()}else if(miAV()){ponAV({...AV,viejo:true});if(!tras)repinta()}}
+  catch(e){if(e.sesion){if(!['forma','preg','rev','editar','cuenta','problema','mensajes','ecli','cmsg','cmov','esrv'].includes(VISTA))sinSesion()}else if(miAV()){ponAV({...AV,viejo:true});if(!tras)repinta()}}
 }
 /** Lo que cambió al guardar, sin prometer. */
 function subio(de){const a=miAV(),n=a.pct;if(de!=null&&n>de)return `Tu avance subió de ${de} % a ${n} %.`;return `Tu avance va en ${n} %.`+(a.paso.k==='fal'?' Sigue: '+a.paso.t+'.':'')}
@@ -166,7 +167,7 @@ function htmlTarjeta(q,id){
 const htmlSaltar=(q,I)=>`<div class="fila">${q.nose?`<button type="button" class="lnk" data-av="nose"${I}>No sé</button>`:''}${q.corrige?'':`<button type="button" class="lnk" data-av="ahorano"${I}>Ahora no</button>`}${q.no?`<button type="button" class="lnk" data-av="noaplica"${I}>${esc(q.no)}</button>`:''}</div>`;
 // ----- tarea 56: las preguntas se responden en Inicio (la enciende Daniel por empresa; si no llega «pin», todo sigue como antes) -----
 let PH=null,PMIS=false,PQA=null,MIS=null,MISP=1,LOGOSEL=null;const VOY=new Set();
-const pin=()=>miAV()&&AV.pin||null,pinCero=()=>{CLQ={q:'',falta:false,p:1};FIC=ECL=CLIOP=PRE=null;DC='';PH=null;PMIS=false;PQA=null;MIS=null;MISP=1;LOGOSEL=null};
+const pin=()=>miAV()&&AV.pin||null,pinCero=()=>{CLQ={q:'',falta:false,p:1};FIC=ECL=CLIOP=PRE=null;DC='';PH=null;PMIS=false;PQA=null;MIS=null;MISP=1;LOGOSEL=null;SRQ={q:'',lin:'',p:1,fuera:false,abre:''};SRR=ESR=null};
 const enviando=()=>mia().map(x=>x.d&&x.d.pid).filter(Boolean);
 const qDe=id=>{const p=pin();return [p&&p.q].concat(p?p.falta:[],MIS?MIS.L:[],PQA).find(q=>q&&q.id===id)};
 /** Inicio: la pregunta más importante; al responder, la siguiente sale solo si la pide. Abajo, lo que quedó a medias. */
@@ -332,7 +333,7 @@ async function revisa(f){
 function toca(b){const f=b.form,g=b.closest('.ops'),h=(b.closest('.grupo')||f),v=h.querySelector('input[type=hidden]'),m=h.dataset.multi;
   if(!m)g.querySelectorAll('[data-op]').forEach(x=>x!==b&&x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');
   v.value=[...g.querySelectorAll('[aria-pressed=true]')].map(x=>x.dataset.op).join(', ');if(v.name==='pide')$('rAy').hidden=v.value!=='Sí'}
-const sucio=()=>{const f=$('fReg')||$('fMsj')||$('fPreg')||$('fRev')||$('fProb')||$('fClave')||$('fEcli')||$('fCmsg')||$('fCmov');return !!f&&JSON.stringify(leeForma(f))!==f.dataset.ini};
+const sucio=()=>{const f=$('fReg')||$('fMsj')||$('fPreg')||$('fRev')||$('fProb')||$('fClave')||$('fEcli')||$('fEsrv')||$('fCmsg')||$('fCmov');return !!f&&(JSON.stringify(leeForma(f))!==f.dataset.ini||!!($('srvF')&&$('srvF').files.length))};
 
 // ----- inicio -----
 const enApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -355,7 +356,7 @@ function vInicio(t,c){if(!t&&AVISO){t=AVISO;c='mal';AVISO=''}
   $('main').innerHTML=`<span class="msg" id="msg" role="status"></span><div id="cola">${htmlCola()}</div>
   ${diario().length?`<div class="rejilla">${diario().map(k=>`<button type="button" class="btn" data-kit="${esc(k.id)}">${esc(TITULO[k.id]||k.n)}</button>`).join('')}</div>`:'<div class="caja"><p>Todavía no tienes herramientas para registrar desde aquí. Entra al sitio completo.</p></div>'}
   ${guiaYa()?htmlGuia(guiaYa())+htmlMeta():(miAV()?htmlLogro()+htmlPaso():'')+htmlCliFalta()+htmlAvance()}
-  <a class="btn g" href="${esc(SITIO)}" target="_blank" rel="noopener noreferrer">Abrir el sitio completo</a>${htmlCorreo()}${S.clis?mBot('clis','Mis clientes'):''}${pin()?mBot('mis','Mis respuestas'):''}${mBot('ultimos','Lo último que guardé')}${mBot('cuenta','Mi cuenta')}${mBot('problema','Tengo un problema')}${S.menu?mBot('nuevo','Usar el menú nuevo'):''}${htmlInstalar()}${SALIR}`;
+  <a class="btn g" href="${esc(SITIO)}" target="_blank" rel="noopener noreferrer">Abrir el sitio completo</a>${htmlCorreo()}${S.clis?mBot('clis','Mis clientes'):''}${S.srv?mBot('srv','Mis servicios'):''}${pin()?mBot('mis','Mis respuestas'):''}${mBot('ultimos','Lo último que guardé')}${mBot('cuenta','Mi cuenta')}${mBot('problema','Tengo un problema')}${S.menu?mBot('nuevo','Usar el menú nuevo'):''}${htmlInstalar()}${SALIR}`;
   msg(t,c);
 }
 function pintaCola(){const b=$('cola');if(b&&VISTA==='inicio')b.innerHTML=htmlCola()}
@@ -365,12 +366,12 @@ function vForma(kit,item,t){
   const pre=PRE;PRE=null;
   const k=S.kits.find(x=>x.id===kit);if(!k)return vInicio();
   VISTA='forma';cab(TITULO[kit]||k.n,item&&!item.error?'':'Llena lo que tengas a la mano.');
-  const v=item?item.v:{...(['ventas','gastos','cotizaciones'].includes(kit)?{fecha:hoy()}:{}),...(pre?{cliente:pre.n}:{})};
+  const v=item?item.v:{...(['ventas','gastos','cotizaciones'].includes(kit)?{fecha:hoy()}:{}),...(pre&&pre.n?{cliente:pre.n}:{}),...(pre&&pre.v||{})};
   const uno=c=>{const x=v[c[0]]==null?'':v[c[0]];if(c[2].startsWith('select:'))return `<label>${esc(c[1])}<select name="${esc(c[0])}"><option value=""></option>${c[2].slice(7).split('|').map(o=>`<option${o===x?' selected':''}>${esc(o)}</option>`).join('')}</select></label>`;
     return `<label>${esc(c[1])}<input name="${esc(c[0])}" type="${c[2]==='number'?'text':esc(c[2])}" value="${esc(x)}"${c[2]==='number'?' inputmode="decimal"':''} maxlength="2000" autocomplete="off"></label>`};
   $('main').innerHTML=`<form class="caja" id="fReg"><div class="campos">${k.campos.slice(0,5).map(uno).join('')}</div>${k.campos.length>5?`<details${item?' open':''}><summary>Más datos (si los tienes)</summary><div class="campos">${k.campos.slice(5).map(uno).join('')}</div></details>`:''}
   <button class="btn">Guardar</button><span class="msg" id="msg" role="status"></span></form><button type="button" class="btn g" id="bVolver">Volver</button>`;
-  const f=$('fReg');f.dataset.kit=kit;f.dataset.nid=item?item.nid:nid();f.dataset.ini=JSON.stringify(leeForma(f));const q=pre?{cli:pre.id}:item;if(q&&q.cli){f.dataset.qcli=q.cli;f.dataset.qcliw=q.cliw||'';f.dataset.qn=v.cliente||''}cliSel(f,item,pre);if(item)msg(item.error,'mal');else msg(t,'ok');scrollTo(0,0);if(t)$('msg').scrollIntoView({block:'center'});
+  const f=$('fReg');f.dataset.kit=kit;f.dataset.nid=item?item.nid:nid();f.dataset.ini=JSON.stringify(leeForma(f));const q=pre&&pre.id?{cli:pre.id}:item;if(q&&q.cli){f.dataset.qcli=q.cli;f.dataset.qcliw=q.cliw||'';f.dataset.qn=v.cliente||''}cliSel(f,item,pre);srvSel(f,item,pre);if(item)msg(item.error,'mal');else msg(t,'ok');scrollTo(0,0);if(t)$('msg').scrollIntoView({block:'center'});
 }
 const leeForma=f=>{const o={};f.querySelectorAll('[name]').forEach(i=>o[i.name]=i.value.trim());return o};
 const sacaCola=n=>pon(K_COLA,cola().filter(x=>x.nid!==n));
@@ -381,7 +382,7 @@ async function guardar(f){
   b.disabled=true;msg('Guardando…');
   // Primero queda en el celular: si se cae la conexión o se cierra la app, no se pierde.
   const enCel=pon(K_COLA,cola().filter(x=>x.nid!==n).concat({u:S.usuario,kit,v,...cl,nid:n,enviando:Date.now()}));
-  try{await pide('guardar',{tok:S.tok,kit,v,...cl,nid:n});sacaCola(n);if(CLIOP)CLIOP.v=1;if(f.isConnected&&de)cliVuelve(de,'Guardado.');else if(f.isConnected)vForma(kit,null,'Guardado. Puedes registrar otro.');trae(false,'Guardado.')}
+  try{await pide('guardar',{tok:S.tok,kit,v,...cl,nid:n});sacaCola(n);if(CLIOP)CLIOP.v=1;if(f.isConnected&&de)cliVuelve(de,'Guardado.');else if(f.isConnected){vForma(kit,null,'Guardado. Puedes registrar otro.');srvOfrece(kit,v)}trae(false,'Guardado.')}
   catch(e){
     if((e.red||e.sesion)&&enCel){pon(K_COLA,cola().map(x=>x.nid===n?{...x,enviando:undefined}:x));if(e.sesion)return sinSesion();if(f.isConnected)vInicio('Quedó guardado en este celular. Se envía cuando vuelva la conexión.','ok');return}
     sacaCola(n);b.disabled=false;if(f.isConnected)msg(e.message,'mal');
@@ -399,14 +400,14 @@ async function enviar(){
 async function refrescar(){
   if(!S)return;const yo=S.usuario;
   try{const r=await pide('inicio',{tok:S.tok});if(!S||S.usuario!==yo)return;const cambio=JSON.stringify(r)!==JSON.stringify(S);guardaSes(r);if(cambio&&VISTA==='inicio')repinta();else if(cambio&&conMenu()&&['vender','negocio','mas'].includes(VISTA))vMenu(VISTA);else if(cambio&&!conMenu()&&['vender','anotar','negocio','mas'].includes(VISTA))vInicio()}
-  catch(e){if(e.sesion&&!['forma','preg','rev','editar','cuenta','problema','mensajes','ecli','cmsg','cmov'].includes(VISTA))sinSesion();else if(!e.red&&!e.sesion&&VISTA==='inicio')msg(e.message,'mal')}
+  catch(e){if(e.sesion&&!['forma','preg','rev','editar','cuenta','problema','mensajes','ecli','cmsg','cmov','esrv'].includes(VISTA))sinSesion();else if(!e.red&&!e.sesion&&VISTA==='inicio')msg(e.message,'mal')}
 }
 
 document.addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target,b=f.querySelector('button.btn');
   if(f.id==='fCli'){CLQ.q=$('cbusca').value.trim();CLQ.p=1;return vClis()}if(f.id==='fEcli')return ecliGuarda();if(f.id==='fCmov')return cmovGuarda(f);
   if(f.id==='fBusca'){LIS.q=$('busca').value.trim();LIS.p=1;LIS.est='';return vLista(DE)}
-  if(f.id==='fMsj')return msjManda(f);if(f.id==='fReg')return f.dataset.ed?corrige(f):guardar(f);if(f.id==='fProb')return problema(f);if(f.id==='fClave')return cambiaClave(f);if(f.id==='fRev')return revisa(f);
+  if(f.id==='fMsj')return msjManda(f);if(f.id==='fEsrv')return srvGuarda(f);if(f.id==='fSrv'){SRQ={...SRQ,q:$('srvQ').value.trim(),lin:'',p:1};return vSrv()}if(f.id==='fReg')return f.dataset.ed?corrige(f):guardar(f);if(f.id==='fProb')return problema(f);if(f.id==='fClave')return cambiaClave(f);if(f.id==='fRev')return revisa(f);
   if(f.id==='fPreg'&&pin()){const x=armaPin(f,PQA);return x.error?msg(x.error,'mal'):contestaPin(x.d,PQA,x.f)}
   if(f.id==='fPreg'){const v=leeForma(f),q=miAV()&&AV.q;if(!q)return vInicio('Esa pregunta ya se había respondido. Quedó la respuesta que estaba.','ok');if(!v.valor)return msg('Escribe o toca una respuesta antes de guardar.','mal');return contesta({...v,...(q.saldo!=null?{saldo:q.saldo}:{})})}
   if((f.id==='fCambiar'||f.id==='fCodigo')&&$('c1').value!==$('c2').value)return msg('Las contraseñas no coinciden.','mal');
@@ -438,7 +439,7 @@ document.addEventListener('click',async e=>{
   if(b.dataset.av){const a=b.dataset.av;if(!S)return;const q=b.dataset.id?qDe(b.dataset.id):miAV()&&AV.q;if(a==='rev')return vRev();if(!q)return;if(a==='abre'){PMIS=false;return vPreg(q)}return contesta(a==='c'?{accion:'confirmar'}:a.startsWith('v|')?{valor:a.slice(2)}:{accion:a},b.dataset.id?q:undefined)}
   if(b.dataset.mnu){const a=b.dataset.mnu;if(!S)return;
     if(a==='visto'){pon(K_AVISO(),1);return vInicio()}if(a==='viejo'||a==='nuevo'){pon(K_VIEJO(),a==='viejo'?1:null);pon(K_AVISO(),1);return vInicio()}
-    if(sucio()&&!confirm('Tienes algo escrito sin guardar. ¿Salir y perderlo?'))return;if(a==='mis')MISP=1;const o={calendario:vCal,mensajes:vMsj,guias:vGuias,cuenta:vCuenta,ultimos:vUltimos,archivos:()=>vArc(),problema:vProblema,mis:()=>vMis(),clis:()=>vClis()}[a];return o?o():vMenu(a)}
+    if(sucio()&&!confirm('Tienes algo escrito sin guardar. ¿Salir y perderlo?'))return;if(a==='mis')MISP=1;const o={calendario:vCal,mensajes:vMsj,guias:vGuias,cuenta:vCuenta,ultimos:vUltimos,archivos:()=>vArc(),problema:vProblema,mis:()=>vMis(),clis:()=>vClis(),srv:()=>vSrv()}[a];return o?o():vMenu(a)}
   if(b.id==='camp'){if(!S||VISTA==='avisos')return;if(sucio()&&!confirm('Tienes algo escrito sin guardar. ¿Salir y perderlo?'))return;return vAvisos()}
   if(b.dataset.avi)return S&&avisoVa(b.dataset.avi);
   if(b.dataset.cp){CALP=+b.dataset.cp;return calPinta()}if(b.dataset.ck)return aKit(b.dataset.ck);if(b.id==='msjMas'){MSJN+=8;return msjPinta()}
@@ -497,7 +498,7 @@ const dia=f=>f===hoy()?'Hoy':f===diaMas(1)?'Mañana':String(f).split('-').revers
 function lisFila(x){const v=x.v,n={ventas:v.que||v.cliente,gastos:v.concepto,clientes:v.nombre,insumos:v.insumo,catalogo:v.item,meta:v.mes}[x.kit]||v.cliente||'Sin nombre',s={ventas:[v.valor!==''&&plata(v.valor),v.pago],gastos:[v.valor!==''&&plata(v.valor),v.tipo],clientes:[v.compro,v.estado],agenda:[v.fecha&&dia(v.fecha)+(v.hora?', '+v.hora:''),v.servicio,v.estado],encargos:[v.pedido,v.entrega&&'Entrega: '+dia(v.entrega),v.estado],cotizaciones:[v.trabajo,v.valor!==''&&plata(v.valor),v.estado],insumos:[v.hay!==''&&'Hay '+v.hay+(v.unidad?' '+v.unidad:''),v.minimo!==''&&'Mínimo '+v.minimo,v.hay!==''&&v.minimo!==''&&+v.hay<=+v.minimo&&'Hay que comprar'],catalogo:[v.precio!==''&&plata(v.precio),v.detalle,v.tiempo],meta:[v.indicador,v.meta!==''&&(/^Ventas/.test(v.indicador)?plata(v.meta):Number(v.meta).toLocaleString('es-CO')),v.resultado!==''&&'Resultado: '+(/^Ventas/.test(v.indicador)?plata(v.resultado):Number(v.resultado).toLocaleString('es-CO'))]}[x.kit]||[];
   return fichaHTML(x,esc(n),v.fecha&&x.kit!=='agenda'?dia(v.fecha):'',s.filter(Boolean).join(' · '))}
 async function vLista(kit,t){
-  const k=S.kits.find(x=>x.id===kit);if(!k)return vInicio();if(kit==='clientes'&&S.clis)return vClis();if(!LIS||LIS.kit!==kit)LIS={kit,q:'',est:'',p:1,L:null};const yo=S.usuario,Q=LIS,turno=Q.n_=(Q.n_||0)+1;
+  const k=S.kits.find(x=>x.id===kit);if(!k)return vInicio();if(kit==='clientes'&&S.clis)return vClis();if(kit==='catalogo'&&S.srv)return vSrv(t);if(!LIS||LIS.kit!==kit)LIS={kit,q:'',est:'',p:1,L:null};const yo=S.usuario,Q=LIS,turno=Q.n_=(Q.n_||0)+1;
   VISTA='lista';DE=kit;cab(k.n,kit==='agenda'?'Primero lo que viene.':'Primero lo último que anotaste.');if(Q.L)lisPinta(t);else $('main').innerHTML='<span class="msg" id="msg" role="status">Cargando…</span>'+`<button type="button" class="btn" data-kit="${esc(kit)}">Anotar</button>`+VOLVER;
   try{const r=await pide('lista',{tok:S.tok,kit,q:Q.q,est:Q.est,p:Q.p});if(!S||S.usuario!==yo||LIS!==Q||Q.n_!==turno)return;Object.assign(Q,{L:r.L,total:r.total,n:r.n,p:r.p,pags:r.pags,E:r.est});if(VISTA==='lista'&&DE===kit)lisPinta(t)}
   catch(e){if(e.sesion)return VISTA==='lista'&&sinSesion();if(VISTA==='lista'&&LIS===Q&&Q.n_===turno)msg(e.message+(e.red?' Puedes anotar: queda guardado en este celular.':''),'mal')}}
@@ -514,6 +515,55 @@ function htmlObs(x){const o=x.o;if(!o)return '';const i=` data-id="${esc(x.id)}"
   return `<div class="obs"><p>${ICO}<span>${o.k==='numero'?'Falta el número':`¿Es ${esc(o.con.n)}${o.con.w?', el que termina en '+esc(o.con.w):''}?`}</span></p>${o.k==='numero'?cbot('num','Agregarlo','btn g',i):cbot('si','Sí, es la misma persona','btn g',i+` data-con="${esc(o.con.id)}"`)+cbot('no','No, es otra','btn g',i+` data-con="${esc(o.con.id)}"`)}</div>`}
 const htmlCliFalta=()=>{const a=miAV();return S.clis&&a&&a.cli?`<div class="caja aviso" id="cfalta"><p><b>Te falta terminar: ${plural(a.cli,'cliente','clientes')}</b></p>${cbot('faltan','Ver cuáles')}</div>`:''};
 function cliFaltan(){CLQ={q:'',falta:true,p:1};return vClis()}
+// ----- Mis servicios (tarea 58). Solo si el SOEI manda «srv». El costo no se guarda en el celular. -----
+const SV_I={caja:'M4 9l12-5 12 5v14l-12 5-12-5zM4 9l12 5 12-5M16 14v14',mano:'M20 5a7 7 0 0 0-7 9L4 23l5 5 9-9a7 7 0 0 0 9-9l-4 4-4-1-1-4z',plano:'M4 5h24v22H4zM4 15h11V5M20 27v-9h8M15 15v4',casa:'M3 16L16 4l13 12M7 13v15h18V13M13 28v-8h6v8',maceta:'M7 16h18l-3 12H10zM16 16V9M16 11c-6 0-7-4-7-7 5 0 7 3 7 7zM16 9c0-4 3-6 7-6 0 4-2 6-7 6'},SV_N={caja:'Caja',mano:'Herramienta',plano:'Plano',casa:'Casa',maceta:'Planta'},SV_USA={ventas:'que',cotizaciones:'trabajo',encargos:'pedido',agenda:'servicio'};
+const svSvg=k=>`<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="${SV_I[k]||SV_I.caja}"/></svg>`,svImg=x=>`<span class="svI">${x.foto&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(x.foto)?`<canvas width="104" height="104" data-foto="${x.foto}"></canvas>`:svSvg(x.img)}</span>`;
+/** La app solo admite imágenes propias (regla de seguridad del index): la foto se dibuja en un lienzo. */
+const svFotos=()=>document.querySelectorAll('canvas[data-foto]').forEach(async c=>{try{const b=Uint8Array.from(atob(c.dataset.foto.split(',')[1]),x=>x.charCodeAt(0)),im=await createImageBitmap(new Blob([b],{type:'image/jpeg'}));c.getContext('2d').drawImage(im,0,0,104,104)}catch(e){c.outerHTML=svSvg('caja')}});
+const svIgual=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim(),svEsta=(L,t)=>L.some(x=>{const n=svIgual(x.n);return n===svIgual(t)||svIgual(t).startsWith(n+' ')});
+const svOps=(L,q)=>`<option value="">Otro: lo escribo</option>${L.filter(x=>!q||svIgual(x.n).includes(svIgual(q))).map(x=>`<option value="${esc(x.id)}">${esc(x.n)}</option>`).join('')}`;
+/** La foto se achica aquí: una copia mediana para la carpeta privada y una pequeña para la lista. */
+async function svFoto(f){if(!f)return null;let im;try{im=await createImageBitmap(f)}catch(e){throw new Error('No se pudo leer la foto. Usa una imagen JPG o PNG.')}
+  const h=(w,g,cuad,cal)=>{const c=document.createElement('canvas');c.width=w;c.height=g;const x=c.getContext('2d'),k=cuad?Math.max(w/im.width,g/im.height):Math.min(w/im.width,g/im.height),a=im.width*k,b=im.height*k;x.fillStyle='#fff';x.fillRect(0,0,w,g);x.drawImage(im,(w-a)/2,(g-b)/2,a,b);return c.toDataURL('image/jpeg',cal)},k=Math.min(1,1200/Math.max(im.width,im.height));
+  return {datos:h(Math.max(1,Math.round(im.width*k)),Math.max(1,Math.round(im.height*k)),false,.85),mini:h(104,104,true,.7)}}
+const svMas=(x,r,pl)=>{const L=[[x.cobra,x.cobra==='Global'?'Precio global':'Se cobra por '+String(x.cobra).toLowerCase()],[x.med,'Medida: '+x.med],[x.dias,'Entrega: '+x.dias]].filter(y=>y[0]).map(y=>y[1]);return (L.length?`<p>${esc(L.join(' · '))}</p>`:'')+(r.costo?`<p><small>${x.c===''?'Falta cuánto te cuesta':x.p===''?'Te cuesta '+pl(x.c):x.queda<0?`Te cuesta ${pl(x.c)}: pierdes ${pl(-x.queda)}`:`Te cuesta ${pl(x.c)} · te quedan ${pl(x.queda)}${x.pct===undefined?'':` (${x.pct} %)`}`}</small></p>`:'')};
+let SRQ={q:'',lin:'',p:1,fuera:false,abre:''},SRR=null,ESR=null;
+const sbot=(a,t,c,x)=>`<button type="button" class="${c||'btn g'}" data-sv="${a}"${x||''}>${t}</button>`,numP=x=>x===''||x==null?'':Number(x).toLocaleString('es-CO',{useGrouping:'always',maximumFractionDigits:2}),opsS=(L,v)=>'<option value=""></option>'+L.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('');
+async function vSrv(t,c){
+  const ya=VISTA==='srv'&&SRR;VISTA='srv';DE='';cab(SRQ.fuera?'Quitados':'Mis servicios',SRQ.fuera?'Lo que sacaste de tu lista.':'Lo que vendes, con su precio.');if(!ya)$('main').innerHTML=cargando();const yo=S.usuario,Q=SRQ,n=Q.n_=(Q.n_||0)+1;
+  try{const r=await pide('srvs',{tok:S.tok,q:Q.q,lin:Q.lin,p:Q.p,fuera:Q.fuera});if(!S||S.usuario!==yo||VISTA!=='srv'||SRQ!==Q||Q.n_!==n)return;SRR=r;Q.p=r.p;srvPinta(t,c)}
+  catch(e){if(!S||S.usuario!==yo||VISTA!=='srv'||SRQ!==Q||Q.n_!==n)return;if(e.sesion)return sinSesion();SRR=null;$('main').innerHTML='<span class="msg" id="msg" role="status"></span>'+sbot('lista','Intentar otra vez')+VOLVER;msg((t?t+' ':'')+e.message,'mal')}}
+function srvPinta(t,c){const r=SRR,Q=SRQ,y=scrollY;let li=null;
+  $('main').innerHTML=`<div class="svC"><span class="msg" id="msg" role="status"></span>${Q.fuera?sbot('todos','Volver a la lista'):sbot('nuevo','+ Agregar')}</div>${r.total>10||Q.q?`<form class="caja" id="fSrv" role="search"><label>Buscar<input id="srvQ" type="search" maxlength="60" autocomplete="off" value="${esc(Q.q)}"></label><button class="btn g">Buscar</button></form>`:''}${r.lins.length>1||Q.lin?`<div class="chips">${r.lins.map(x=>sbot('lin',`${esc(x[0])} (${x[1]})`,' ',` data-v="${esc(x[0])}" aria-pressed="${svIgual(Q.lin)===svIgual(x[0])}"`)).join('')}${Q.lin?sbot('lin','Ver todos',' ',` data-v="${esc(Q.lin)}"`):''}</div>`:''}
+  ${r.L.length?`<div class="caja svT">${r.L.map(x=>{const h=x.lin!==li&&!Q.lin&&r.lins.length?`<h2>${esc(x.lin||'Sin línea')}</h2>`:'',ab=Q.abre===x.id,id=` data-id="${esc(x.id)}"`;li=x.lin;return h+`<div class="svR"><button type="button" class="svF" data-sv="abre"${id} aria-expanded="${ab}">${svImg(x)}<span><b>${esc(x.n)}</b>${x.t?`<small>${esc(x.t)}</small>`:''}</span><b>${x.p===''?'Sin precio':plata(x.p)}</b></button>${ab?`<div class="svD"><p>${esc(x.d||'Sin descripción')}</p>${svMas(x,r,plata)}<div class="svA">${Q.fuera?sbot('volver','Volver a ponerlo','btn',id):sbot('edita','Editar','btn g',id)+(r.cot&&enApp_('cotizaciones')?sbot('cot','Hacer cotización','btn',id):'')}</div></div>`:''}</div>`}).join('')}</div>`:`<div class="caja"><p>${Q.q||Q.lin?'No encontramos nada así.':Q.fuera?'No has quitado ninguno.':'Empieza con uno solo: lo que más vendes. Toca «+ Agregar».'}</p></div>`}
+  ${r.pags>1?`<div class="pags">${sbot('pag','Anterior','btn g',` data-p="${r.p-1}"${r.p>1?'':' disabled'}`)}<span>${r.p} de ${r.pags}</span>${sbot('pag','Siguiente','btn g',` data-p="${r.p+1}"${r.p<r.pags?'':' disabled'}`)}</div>`:''}${!Q.fuera&&r.fuera?sbot('fuera',`Ver quitados (${r.fuera})`):''}${VOLVER}`;svFotos();msg(t,c||'ok');scrollTo(0,t?0:Q.vio===Q.p?y:0);Q.vio=Q.p}
+function vEsrv(x){ESR=x;VISTA='esrv';DE='';cab(x.id?'Editar':'Agregar',x.id?x.n:'Con el nombre ya puedes guardar.');const r=SRR;
+  $('main').innerHTML=`<form class="caja" id="fEsrv"><div class="svP">${svImg(x)}<label>Foto<input type="file" id="srvF" accept="image/jpeg,image/png"></label></div><label class="svK"><input type="checkbox" id="srvOk"><span>En la foto no sale nadie, o la persona autorizó. No salen menores de edad.</span></label>${x.foto?sbot('sinfoto','Quitar la foto'):''}<p class="suave">Si no tienes foto, escoge una imagen:</p><div class="svG">${Object.keys(SV_I).map(k=>`<button type="button" data-sv="img" data-v="${k}" aria-pressed="${x.img===k}" aria-label="${SV_N[k]}">${svSvg(k)}</button>`).join('')}</div><input type="hidden" name="img" value="${esc(x.img)}">
+  <label>Nombre<input name="n" maxlength="120" autocomplete="off" value="${esc(x.n)}"></label><label>Tipo<select name="t">${opsS(r.tipos,x.t)}</select></label><label>Precio<input name="p" inputmode="decimal" autocomplete="off" value="${esc(numP(x.p))}"></label>${r.costo?`<label>Te cuesta (no sale en tus cotizaciones)<input name="c" inputmode="decimal" autocomplete="off" value="${esc(numP(x.c))}"></label>`:''}<label>Descripción corta<input name="d" maxlength="300" autocomplete="off" value="${esc(x.d)}"></label>
+  <details${x.lin||x.cobra||x.med||x.dias?' open':''}><summary>Más datos (si los tienes)</summary><div class="campos"><label>Línea de negocio<input name="lin" maxlength="60" list="srvL" autocomplete="off" value="${esc(x.lin)}"></label><datalist id="srvL">${r.lins.map(l=>`<option value="${esc(l[0])}">`).join('')}</datalist><label>Cómo se cobra<select name="cobra">${opsS(r.cobra,x.cobra)}</select></label><label>Medida<input name="med" maxlength="60" autocomplete="off" value="${esc(x.med)}"></label><label>Días de entrega<input name="dias" maxlength="60" autocomplete="off" value="${esc(x.dias)}"></label></div></details>
+  <button class="btn guarda">Guardar</button><span class="msg" id="msg" role="status"></span></form>${x.id?sbot('quita','Quitar de mi lista','btn g',` data-id="${esc(x.id)}"`):''}${VOLVER}`;svFotos();const f=$('fEsrv');f.dataset.ini=JSON.stringify(leeForma(f));scrollTo(0,0)}
+/** Una petición a la vez. Al terminar vuelve a la lista. */
+async function srvHace(f,t){const B=[...document.querySelectorAll('main button:not(:disabled)')],yo=S.usuario,m=$('msg');B.forEach(x=>x.disabled=true);msg('Un momento…');
+  try{const r=await f();if(!S||S.usuario!==yo)return;if(r&&r.op){S.srv=r.op;guardaSes(S)}if(m.isConnected){SRR=null;SRQ.abre='';vSrv(t)}}
+  catch(e){if(!S||S.usuario!==yo)return;if(e.sesion)return sinSesion();B.forEach(x=>x.disabled=false);if(m.isConnected){msg(e.message,'mal');m.scrollIntoView({block:'center'})}}}
+function srvGuarda(f){if(f.querySelector('.guarda').disabled)return;const v=leeForma(f),x=ESR,a=$('srvF').files[0];if(!v.n)return msg('Escribe el nombre.','mal');if(v.c===numP(x.c))delete v.c;if(a&&!$('srvOk').checked)return msg('Marca que en la foto no sale nadie sin permiso ni menores de edad.','mal');
+  srvHace(async()=>{const im=await svFoto(a),r=await pide('srvGuarda',{tok:S.tok,o:{...v,id:x.id||undefined,h:x.h,nid:x.nid}});x.id=r.id;x.h=r.h;if(v.c!==undefined)x.c=v.c;if(im)try{await pide('srvFoto',{tok:S.tok,id:r.id,a:{datos:im.datos,mini:im.mini,ok:true}})}catch(e){if(e.sesion)throw e;throw new Error('Se guardó, pero la foto no: '+e.message)}return r},'Guardado.')}
+function srvClic(b){const a=b.dataset.sv,x=SRR&&SRR.L.find(y=>y.id===b.dataset.id);
+  if(a==='of')return srvAcepta(b);if(a==='ofno')return $('srvOf').remove();if(a==='lista')return vSrv();
+  if(a==='abre'){SRQ.abre=SRQ.abre===b.dataset.id?'':b.dataset.id;return srvPinta()}if(a==='pag'){SRQ.p=+b.dataset.p;SRQ.abre='';return vSrv()}if(a==='lin'){SRQ.lin=svIgual(SRQ.lin)===svIgual(b.dataset.v)?'':b.dataset.v;SRQ.p=1;return vSrv()}if(a==='fuera'||a==='todos'){SRQ={q:'',lin:'',p:1,fuera:a==='fuera',abre:''};SRR=null;return vSrv()}
+  if(a==='nuevo')return SRR&&vEsrv({nid:nid(),n:'',t:'',p:'',c:'',d:'',lin:SRQ.lin,cobra:'',med:'',dias:'',img:'caja'});if(a==='edita')return x&&vEsrv(x);
+  if(a==='img'){ESR.img=b.dataset.v;$('fEsrv').querySelector('[name=img]').value=b.dataset.v;document.querySelectorAll('.svG button').forEach(y=>y.setAttribute('aria-pressed',y===b));if(!ESR.foto)document.querySelector('.svP .svI').outerHTML=svImg(ESR);return}
+  if(a==='sinfoto')return srvHace(()=>pide('srvFoto',{tok:S.tok,id:ESR.id,a:{quitar:true}}),'Foto quitada.');if(a==='quita'){if(confirm('Sale de tu lista. Lo que ya vendiste se conserva y lo puedes volver a poner.'))srvHace(()=>pide('srvQuita',{tok:S.tok,id:b.dataset.id}),'Quitado de tu lista.');return}if(a==='volver')return srvHace(()=>pide('srvQuita',{tok:S.tok,id:b.dataset.id,volver:true}),'Ya está otra vez en tu lista.');
+  if(a==='cot'&&x){PRE={s:x.id,v:{trabajo:x.n+(x.d?' · '+x.d:''),valor:numP(x.p)}};DE='catalogo';VISTA='forma';return vForma('cotizaciones')}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sv]');if(b&&!b.disabled&&S)srvClic(b)});
+const svValor=(v,t)=>{if(!v)return;if(t!=='')v.value=v.dataset.sv=t;else{if(v.dataset.sv&&v.value===v.dataset.sv)v.value='';v.dataset.sv=''}};
+/** En una venta, cotización, pedido o cita: escoger de la lista, o «Otro». */
+function srvSel(f,item,pre){const c=SV_USA[f.dataset.kit],i=c&&f.querySelector(`[name=${c}]`);if(!i||item||!S.srv||!S.srv.length)return;const g=S.srv.length>30;
+  i.closest('label').insertAdjacentHTML('beforebegin',`${g?'<label>Buscar en Mis servicios<input type="search" data-svq autocomplete="off"></label>':''}<label>Escoge de Mis servicios<select data-svs>${svOps(S.srv)}</select></label>`);if(pre&&pre.s){f.querySelector('[data-svs]').value=pre.s;const v=f.querySelector('[name=valor]');if(v)v.dataset.sv=v.value}}
+document.addEventListener('input',e=>{if(e.target.hasAttribute('data-svq')){const s=e.target.form.querySelector('[data-svs]');s.innerHTML=svOps(S.srv,e.target.value)}});
+document.addEventListener('change',e=>{const s=e.target;if(!s.hasAttribute('data-svs'))return;const f=s.form,k=f.dataset.kit,x=S.srv.find(y=>y.id===s.value),i=f.querySelector(`[name=${SV_USA[k]}]`),v=f.querySelector('[name=valor]');if(x){i.value=x.n+(k==='cotizaciones'&&x.d?' · '+x.d:'');svValor(v,numP(x.p))}else{svValor(v,'');i.value='';i.placeholder='Escribe cuál y con qué detalle';i.focus()}});
+function srvOfrece(k,v){const t=SV_USA[k]&&(v[SV_USA[k]]||'').trim(),m=$('msg');if(!S.srv||!t||t.length>120||svEsta(S.srv,t)||!m)return;m.insertAdjacentHTML('afterend',`<div class="caja" id="srvOf" data-n="${esc(t)}" data-nid="${nid()}"><p><b>¿Guardar «${esc(t)}» en Mis servicios?</b></p><p class="suave">Así la próxima vez solo lo escoges.</p><label>Precio<input data-ofp inputmode="decimal" autocomplete="off" value="${esc(v.valor||'')}"></label>${sbot('of','Guardarlo','btn')}${sbot('ofno','Ahora no')}<span class="msg" role="status"></span></div>`)}
+async function srvAcepta(b){const c=$('srvOf'),m=c.querySelector('.msg'),yo=S.usuario;b.disabled=true;try{const r=await pide('srvGuarda',{tok:S.tok,o:{nid:c.dataset.nid,n:c.dataset.n,p:c.querySelector('[data-ofp]').value.trim()}});if(!S||S.usuario!==yo)return;S.srv=r.op;guardaSes(S);c.innerHTML='<p class="msg ok" role="status">Guardado en Mis servicios.</p>'}catch(e){if(!S||S.usuario!==yo)return;if(e.sesion)return sinSesion();b.disabled=false;m.className='msg mal';m.textContent=e.message}}
 const cargando=()=>'<span class="msg" id="msg" role="status">Cargando…</span>'+VOLVER;
 async function vClis(t){
   VISTA='clis';DE='';cab('Mis clientes','Primero lo último que pasó.');$('main').innerHTML=cargando();scrollTo(0,0);const yo=S.usuario,m=$('msg');
