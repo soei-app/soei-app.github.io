@@ -23,13 +23,14 @@ async function pide(f,d){
 // ----- «atrás» del celular (tarea 34): cada pantalla deja su marca en el historial y vuelve a la de antes. En el inicio, sale. -----
 let NIV=(history.state||{}).n||0,IGN=0;
 const DE_MAS=['mensajes','guias','cuenta','ultimos','problema','mis'],BASE=['inicio','entrar'];
-const padre=()=>!S?'entrar':VISTA==='preg'&&PMIS?'mis':VISTA==='lista'?conMenu()?deBoton(DE):'inicio':VISTA==='editar'?DE?'lista':'ultimos':VISTA==='forma'&&DE?'lista':VISTA==='calendario'&&conMenu()?'negocio':VISTA==='forma'&&conMenu()&&diario().length>1?'anotar':DE_MAS.includes(VISTA)&&conMenu()?'mas':'inicio';
-const hondo=()=>BASE.includes(VISTA)?0:VISTA==='preg'&&PMIS?conMenu()?3:2:VISTA==='editar'||(VISTA==='forma'&&DE)?conMenu()?3:2:S&&padre()!=='inicio'&&conMenu()?2:1;
+const CV=['clis','cli','ecli','cmsg','cmov'],deCli=()=>!!DC&&(VISTA==='forma'||VISTA==='editar'); // tarea 59a: DC = forma abierta desde una ficha
+const padre=()=>!S?'entrar':deCli()||VISTA==='cmsg'||VISTA==='cmov'?'cli':VISTA==='cli'?'clis':VISTA==='ecli'?ECL.de:VISTA==='clis'?conMenu()?'negocio':'inicio':VISTA==='preg'&&PMIS?'mis':VISTA==='lista'?conMenu()?deBoton(DE):'inicio':VISTA==='editar'?DE?'lista':'ultimos':VISTA==='forma'&&DE?'lista':VISTA==='calendario'&&conMenu()?'negocio':VISTA==='forma'&&conMenu()&&diario().length>1?'anotar':DE_MAS.includes(VISTA)&&conMenu()?'mas':'inicio';
+const hondo=()=>BASE.includes(VISTA)?0:CV.includes(VISTA)||deCli()?(conMenu()?1:0)+(VISTA==='clis'?1:VISTA==='cli'||VISTA==='ecli'&&ECL.de==='clis'?2:3):VISTA==='preg'&&PMIS?conMenu()?3:2:VISTA==='editar'||(VISTA==='forma'&&DE)?conMenu()?3:2:S&&padre()!=='inicio'&&conMenu()?2:1;
 function nivel(){const d=hondo();while(NIV<d)history.pushState({n:++NIV},'');if(NIV>d&&!IGN){IGN=1;history.go(d-NIV);NIV=d}}
-function vuelve(){const p=padre();if(p==='entrar')return vEntrar();if(p==='mis')return vMis();if(p==='ultimos')return vUltimos();if(p==='lista')return vLista(DE);return p==='inicio'?vInicio():vMenu(p)}
+function vuelve(){const p=padre();if(p==='entrar')return vEntrar();if(p==='mis')return vMis();if(p==='ultimos')return vUltimos();if(p==='lista')return vLista(DE);if(p==='clis')return vClis();if(p==='cli')return vFicha(FIC.id);return p==='inicio'?vInicio():vMenu(p)}
 addEventListener('popstate',e=>{const n=(e.state||{}).n||0;if(IGN){IGN=0;NIV=n;return nivel()}
   if(n>=NIV){NIV=n;return nivel()}NIV=n;if(sucio()&&!confirm('Tienes algo escrito sin guardar. ¿Volver y perderlo?'))return nivel();vuelve()});
-function cab(t,s){barra();nivel();$('tit').textContent=t;$('sub').textContent=s||'';campana()}
+function cab(t,s){if(VISTA!=='forma'&&VISTA!=='editar')DC='';barra();nivel();$('tit').textContent=t;$('sub').textContent=s||'';campana()}
 function msg(t,c){const m=$('msg');if(m){m.textContent=t||'';m.className='msg '+(c||'')}}
 function guardaSes(r){S=r;pon(K_SES,r)}
 
@@ -75,12 +76,12 @@ function sinSesion(){if(S)pon(K_SES,null);S=null;ponAV(null);pinCero();vEntrar('
 const MNU=[['inicio','Inicio','M3 11l9-8 9 8v10h-6v-6H9v6H3z'],['vender','Vender','M4 9v6h4l8 5V4L8 9zM19 9a4 4 0 0 1 0 6'],['anotar','Anotar','M4 20l1-5L16 4l4 4L9 19z'],['negocio','Negocio','M3 8h18v12H3zM9 8V5h6v3M3 13h18'],['mas','Más','M4 7h16M4 12h16M4 17h16']];
 const K_VIEJO=()=>'soei-app-menu-viejo|'+S.usuario,K_AVISO=()=>'soei-app-menu-aviso|'+S.usuario,conMenu=()=>!!(S&&S.menu)&&!lee(K_VIEJO(),0);
 function barra(){
-  let n=$('mnu');const on=conMenu()&&(['forma','preg','rev','editar','lista','avisos','calendario',...DE_MAS].includes(VISTA)||MNU.some(b=>b[0]===VISTA));document.body.classList.toggle('con-mnu',on);if(!on){if(n)n.remove();return}
+  let n=$('mnu');const on=conMenu()&&(['forma','preg','rev','editar','lista','avisos','calendario',...DE_MAS,...CV].includes(VISTA)||MNU.some(b=>b[0]===VISTA));document.body.classList.toggle('con-mnu',on);if(!on){if(n)n.remove();return}
   if(!n){n=document.createElement('nav');n.id='mnu';n.setAttribute('aria-label','Menú');$('main').after(n)}
-  const a=VISTA==='lista'||(DE&&(VISTA==='forma'||VISTA==='editar'))?deBoton(DE):VISTA==='forma'?'anotar':['preg','rev','avisos'].includes(VISTA)?'inicio':VISTA==='calendario'?'negocio':DE_MAS.includes(VISTA)||VISTA==='editar'?'mas':VISTA;n.innerHTML=MNU.map(b=>`<button type="button" data-mnu="${b[0]}"${a===b[0]?' aria-current="page"':''}><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${b[2]}"/></svg><span>${b[1]}</span></button>`).join('')}
+  const a=CV.includes(VISTA)||deCli()?'negocio':VISTA==='lista'||(DE&&(VISTA==='forma'||VISTA==='editar'))?deBoton(DE):VISTA==='forma'?'anotar':['preg','rev','avisos'].includes(VISTA)?'inicio':VISTA==='calendario'?'negocio':DE_MAS.includes(VISTA)||VISTA==='editar'?'mas':VISTA;n.innerHTML=MNU.map(b=>`<button type="button" data-mnu="${b[0]}"${a===b[0]?' aria-current="page"':''}><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${b[2]}"/></svg><span>${b[1]}</span></button>`).join('')}
 const alSitio=(t,g)=>`<a class="mop" href="${esc(SITIO)}" target="_blank" rel="noopener noreferrer"><span>${esc(t)}<small>${g||'Se abre en el sitio completo'}</small></span></a>`;
 const mBot=(a,t)=>`<button type="button" class="btn g" data-mnu="${a}">${t}</button>`;
-const enApp_=k=>S.kits.some(x=>x.id===k),deBoton=k=>['vender','negocio'].find(b=>((S.menu||{})[b]||[]).some(x=>x[0]===k))||'negocio';
+const enApp_=k=>S.kits.some(x=>x.id===k),deBoton=k=>k==='clientes'&&S.clis?'negocio':['vender','negocio'].find(b=>((S.menu||{})[b]||[]).some(x=>x[0]===k))||'negocio';
 const alKit=x=>enApp_(x[0])?`<button type="button" class="mop" data-lis="${esc(x[0])}"><span>${esc(x[1])}<small>Ver y anotar aquí</small></span></button>`:x[0]==='calendario'?aqui('calendario',x[1],'Citas, entregas, cobros y seguimientos'):alSitio(x[1]);
 const aqui=(a,t,g)=>`<button type="button" class="mop" data-mnu="${a}"><span>${esc(t)}<small>${esc(g)}</small></span></button>`;
 const SALIR='<button type="button" class="btn g" id="salir">Salir</button>';
@@ -107,15 +108,16 @@ const htmlAvisoMenu=()=>lee(K_AVISO(),0)?'':`<div class="caja aviso"><p><b>Cambi
 const K_AV='soei-app-av',VISITA=6*36e5;let AV=lee(K_AV,null),VIO=0,TURNO=Promise.resolve();
 const ponAV=v=>{AV=v;pon(K_AV,v)},plata=n=>'$'+Math.round(Number(n)||0).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.');
 const miAV=()=>AV&&S&&AV.u===S.usuario?AV:null,ponQ=q=>{if(miAV())ponAV({...AV,q:q})};
+let CLQ={q:'',falta:false,p:1},FIC=null,ECL=null,CLIOP=null,DC='',PRE=null;
 const enCola=pid=>mia().some(x=>x.d&&x.d.pid===pid);
 /** Trae el avance, de uno en uno. «entra»: es una visita nueva y puede venir una pregunta. */
 function trae(entra,tras){return TURNO=TURNO.then(()=>traeYa(entra,tras)).catch(()=>{})}
 async function traeYa(entra,tras){
   if(!S)return;const yo=S.usuario,a=miAV(),id=a&&a.q?a.q.id:'';
   try{const r=await pide('avance',{tok:S.tok,entra:!!entra,pin:true,q:a&&a.pin?a.pin.q?a.pin.q.id:'':id,salta:enviando()});if(!S||S.usuario!==yo)return;
-    const b=miAV(),q=r.q&&!enCola(r.q.id)?r.q:b&&b.q&&(r.viva||b.q.id!==id)&&!enCola(b.q.id)?b.q:null;ponAV({u:yo,h:Date.now(),pct:r.pct,paso:r.paso,meta:r.meta,q,guia:r.guia||null,cam:r.cam||null,av:r.av||[],pin:r.pin||null});campana();if(VISTA==='avisos')vAvisos();
+    const b=miAV(),q=r.q&&!enCola(r.q.id)?r.q:b&&b.q&&(r.viva||b.q.id!==id)&&!enCola(b.q.id)?b.q:null;ponAV({u:yo,h:Date.now(),pct:r.pct,paso:r.paso,meta:r.meta,q,guia:r.guia||null,cam:r.cam||null,av:r.av||[],pin:r.pin||null,cli:r.cli||undefined});campana();if(VISTA==='avisos')vAvisos();
     if(tras){const t=subio(b?b.pct:null);if(VISTA==='inicio')vInicio(tras+' '+t,'ok');else if(VISTA==='forma'&&$('msg').classList.contains('ok'))msg(tras+' '+t,'ok')}else repinta()}
-  catch(e){if(e.sesion){if(!['forma','preg','rev','editar','cuenta','problema','mensajes'].includes(VISTA))sinSesion()}else if(miAV()){ponAV({...AV,viejo:true});if(!tras)repinta()}}
+  catch(e){if(e.sesion){if(!['forma','preg','rev','editar','cuenta','problema','mensajes','ecli','cmsg','cmov'].includes(VISTA))sinSesion()}else if(miAV()){ponAV({...AV,viejo:true});if(!tras)repinta()}}
 }
 /** Lo que cambió al guardar, sin prometer. */
 function subio(de){const a=miAV(),n=a.pct;if(de!=null&&n>de)return `Tu avance subió de ${de} % a ${n} %.`;return `Tu avance va en ${n} %.`+(a.paso.k==='fal'?' Sigue: '+a.paso.t+'.':'')}
@@ -144,7 +146,7 @@ function htmlTarjeta(q,id){
 const htmlSaltar=(q,I)=>`<div class="fila">${q.nose?`<button type="button" class="lnk" data-av="nose"${I}>No sé</button>`:''}${q.corrige?'':`<button type="button" class="lnk" data-av="ahorano"${I}>Ahora no</button>`}${q.no?`<button type="button" class="lnk" data-av="noaplica"${I}>${esc(q.no)}</button>`:''}</div>`;
 // ----- tarea 56: las preguntas se responden en Inicio (la enciende Daniel por empresa; si no llega «pin», todo sigue como antes) -----
 let PH=null,PMIS=false,PQA=null,MIS=null,MISP=1,LOGOSEL=null;const VOY=new Set();
-const pin=()=>miAV()&&AV.pin||null,pinCero=()=>{PH=null;PMIS=false;PQA=null;MIS=null;MISP=1;LOGOSEL=null};
+const pin=()=>miAV()&&AV.pin||null,pinCero=()=>{CLQ={q:'',falta:false,p:1};FIC=ECL=CLIOP=PRE=null;DC='';PH=null;PMIS=false;PQA=null;MIS=null;MISP=1;LOGOSEL=null};
 const enviando=()=>mia().map(x=>x.d&&x.d.pid).filter(Boolean);
 const qDe=id=>{const p=pin();return [p&&p.q].concat(p?p.falta:[],MIS?MIS.L:[],PQA).find(q=>q&&q.id===id)};
 /** Inicio: la pregunta más importante; al responder, la siguiente sale solo si la pide. Abajo, lo que quedó a medias. */
@@ -310,7 +312,7 @@ async function revisa(f){
 function toca(b){const f=b.form,g=b.closest('.ops'),h=(b.closest('.grupo')||f),v=h.querySelector('input[type=hidden]'),m=h.dataset.multi;
   if(!m)g.querySelectorAll('[data-op]').forEach(x=>x!==b&&x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');
   v.value=[...g.querySelectorAll('[aria-pressed=true]')].map(x=>x.dataset.op).join(', ');if(v.name==='pide')$('rAy').hidden=v.value!=='Sí'}
-const sucio=()=>{const f=$('fReg')||$('fMsj')||$('fPreg')||$('fRev')||$('fProb')||$('fClave');return !!f&&JSON.stringify(leeForma(f))!==f.dataset.ini};
+const sucio=()=>{const f=$('fReg')||$('fMsj')||$('fPreg')||$('fRev')||$('fProb')||$('fClave')||$('fEcli')||$('fCmsg')||$('fCmov');return !!f&&JSON.stringify(leeForma(f))!==f.dataset.ini};
 
 // ----- inicio -----
 const enApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -328,38 +330,40 @@ const resumen=x=>Object.values(x.v).filter(Boolean).slice(0,3).join(' · ');
 function vInicio(t,c){if(!t&&AVISO){t=AVISO;c='mal';AVISO=''}
   VISTA='inicio';DE='';
   if(conMenu()){cab(S.negocio||'Tu negocio','Hola, '+(S.nombre||'')+'.');
-    $('main').innerHTML=`<span class="msg" id="msg" role="status"></span><div id="cola">${htmlCola()}</div>${guiaYa()?htmlGuia(guiaYa())+htmlMeta():htmlAvisoMenu()+htmlLogro()+htmlPaso()+htmlAvance()+htmlCorreo()}${htmlInstalar()}`;return msg(t,c)}
+    $('main').innerHTML=`<span class="msg" id="msg" role="status"></span><div id="cola">${htmlCola()}</div>${guiaYa()?htmlGuia(guiaYa())+htmlMeta():htmlAvisoMenu()+htmlLogro()+htmlPaso()+htmlCliFalta()+htmlAvance()+htmlCorreo()}${htmlInstalar()}`;return msg(t,c)}
   cab(S.negocio||'Tu negocio','Hola, '+(S.nombre||'')+'. ¿Qué vas a registrar?');
   $('main').innerHTML=`<span class="msg" id="msg" role="status"></span><div id="cola">${htmlCola()}</div>
   ${diario().length?`<div class="rejilla">${diario().map(k=>`<button type="button" class="btn" data-kit="${esc(k.id)}">${esc(TITULO[k.id]||k.n)}</button>`).join('')}</div>`:'<div class="caja"><p>Todavía no tienes herramientas para registrar desde aquí. Entra al sitio completo.</p></div>'}
-  ${guiaYa()?htmlGuia(guiaYa())+htmlMeta():(miAV()?htmlLogro()+htmlPaso():'')+htmlAvance()}
-  <a class="btn g" href="${esc(SITIO)}" target="_blank" rel="noopener noreferrer">Abrir el sitio completo</a>${htmlCorreo()}${pin()?mBot('mis','Mis respuestas'):''}${mBot('ultimos','Lo último que guardé')}${mBot('cuenta','Mi cuenta')}${mBot('problema','Tengo un problema')}${S.menu?mBot('nuevo','Usar el menú nuevo'):''}${htmlInstalar()}${SALIR}`;
+  ${guiaYa()?htmlGuia(guiaYa())+htmlMeta():(miAV()?htmlLogro()+htmlPaso():'')+htmlCliFalta()+htmlAvance()}
+  <a class="btn g" href="${esc(SITIO)}" target="_blank" rel="noopener noreferrer">Abrir el sitio completo</a>${htmlCorreo()}${S.clis?mBot('clis','Mis clientes'):''}${pin()?mBot('mis','Mis respuestas'):''}${mBot('ultimos','Lo último que guardé')}${mBot('cuenta','Mi cuenta')}${mBot('problema','Tengo un problema')}${S.menu?mBot('nuevo','Usar el menú nuevo'):''}${htmlInstalar()}${SALIR}`;
   msg(t,c);
 }
 function pintaCola(){const b=$('cola');if(b&&VISTA==='inicio')b.innerHTML=htmlCola()}
 
 // ----- registrar -----
 function vForma(kit,item,t){
+  const pre=PRE;PRE=null;
   const k=S.kits.find(x=>x.id===kit);if(!k)return vInicio();
   VISTA='forma';cab(TITULO[kit]||k.n,item&&!item.error?'':'Llena lo que tengas a la mano.');
-  const v=item?item.v:(['ventas','gastos','cotizaciones'].includes(kit)?{fecha:hoy()}:{});
+  const v=item?item.v:{...(['ventas','gastos','cotizaciones'].includes(kit)?{fecha:hoy()}:{}),...(pre?{cliente:pre.n}:{})};
   const uno=c=>{const x=v[c[0]]==null?'':v[c[0]];if(c[2].startsWith('select:'))return `<label>${esc(c[1])}<select name="${esc(c[0])}"><option value=""></option>${c[2].slice(7).split('|').map(o=>`<option${o===x?' selected':''}>${esc(o)}</option>`).join('')}</select></label>`;
     return `<label>${esc(c[1])}<input name="${esc(c[0])}" type="${c[2]==='number'?'text':esc(c[2])}" value="${esc(x)}"${c[2]==='number'?' inputmode="decimal"':''} maxlength="2000" autocomplete="off"></label>`};
   $('main').innerHTML=`<form class="caja" id="fReg"><div class="campos">${k.campos.slice(0,5).map(uno).join('')}</div>${k.campos.length>5?`<details${item?' open':''}><summary>Más datos (si los tienes)</summary><div class="campos">${k.campos.slice(5).map(uno).join('')}</div></details>`:''}
   <button class="btn">Guardar</button><span class="msg" id="msg" role="status"></span></form><button type="button" class="btn g" id="bVolver">Volver</button>`;
-  const f=$('fReg');f.dataset.kit=kit;f.dataset.nid=item?item.nid:nid();f.dataset.ini=JSON.stringify(leeForma(f));if(item)msg(item.error,'mal');else msg(t,'ok');scrollTo(0,0);if(t)$('msg').scrollIntoView({block:'center'});
+  const f=$('fReg');f.dataset.kit=kit;f.dataset.nid=item?item.nid:nid();f.dataset.ini=JSON.stringify(leeForma(f));const q=pre?{cli:pre.id}:item;if(q&&q.cli){f.dataset.qcli=q.cli;f.dataset.qcliw=q.cliw||'';f.dataset.qn=v.cliente||''}cliSel(f,item,pre);if(item)msg(item.error,'mal');else msg(t,'ok');scrollTo(0,0);if(t)$('msg').scrollIntoView({block:'center'});
 }
 const leeForma=f=>{const o={};f.querySelectorAll('[name]').forEach(i=>o[i.name]=i.value.trim());return o};
 const sacaCola=n=>pon(K_COLA,cola().filter(x=>x.nid!==n));
 async function guardar(f){
-  const v=leeForma(f),kit=f.dataset.kit,n=f.dataset.nid,b=f.querySelector('button.btn');
+  const v=leeForma(f),kit=f.dataset.kit,n=f.dataset.nid,b=f.querySelector('button.btn'),cl=cliDe(f,v),de=DC;
+  if(b.disabled)return;if(cl.error)return msg(cl.error,'mal');
   if(!Object.keys(v).some(c=>v[c]&&c!=='fecha'))return msg('Escribe al menos un dato antes de guardar.','mal');
   b.disabled=true;msg('Guardando…');
   // Primero queda en el celular: si se cae la conexión o se cierra la app, no se pierde.
-  const enCel=pon(K_COLA,cola().filter(x=>x.nid!==n).concat({u:S.usuario,kit,v,nid:n,enviando:Date.now()}));
-  try{await pide('guardar',{tok:S.tok,kit,v,nid:n});sacaCola(n);if(f.isConnected)vForma(kit,null,'Guardado. Puedes registrar otro.');trae(false,'Guardado.')}
+  const enCel=pon(K_COLA,cola().filter(x=>x.nid!==n).concat({u:S.usuario,kit,v,...cl,nid:n,enviando:Date.now()}));
+  try{await pide('guardar',{tok:S.tok,kit,v,...cl,nid:n});sacaCola(n);if(CLIOP)CLIOP.v=1;if(f.isConnected&&de)cliVuelve(de,'Guardado.');else if(f.isConnected)vForma(kit,null,'Guardado. Puedes registrar otro.');trae(false,'Guardado.')}
   catch(e){
-    if((e.red||e.sesion)&&enCel){pon(K_COLA,cola().map(x=>x.nid===n?{u:x.u,kit:x.kit,v:x.v,nid:x.nid}:x));if(e.sesion)return sinSesion();if(f.isConnected)vInicio('Quedó guardado en este celular. Se envía cuando vuelva la conexión.','ok');return}
+    if((e.red||e.sesion)&&enCel){pon(K_COLA,cola().map(x=>x.nid===n?{...x,enviando:undefined}:x));if(e.sesion)return sinSesion();if(f.isConnected)vInicio('Quedó guardado en este celular. Se envía cuando vuelva la conexión.','ok');return}
     sacaCola(n);b.disabled=false;if(f.isConnected)msg(e.message,'mal');
   }
 }
@@ -367,19 +371,20 @@ async function enviar(){
   if(ENVIANDO||!S)return;ENVIANDO=true;const yo=S.usuario;let N=0;
   try{for(const x of mia()){
     if(x.error||Date.now()-(x.enviando||0)<45000)continue;if(!S||S.usuario!==yo)break;
-    try{const r=await(x.f?pide(x.f,{tok:S.tok,...x.d,nid:x.nid}):pide('guardar',{tok:S.tok,kit:x.kit,v:x.v,nid:x.nid}));sacaCola(x.nid);N++;if(r&&r.ya)AVISO=`«${x.t}»: ${r.g} Quedó la que estaba.`}
+    try{const r=await(x.f?pide(x.f,{tok:S.tok,...x.d,nid:x.nid}):pide('guardar',{tok:S.tok,kit:x.kit,v:x.v,cli:x.cli,cliw:x.cliw,nid:x.nid}));sacaCola(x.nid);if(CLIOP)CLIOP.v=1;N++;if(r&&r.ya)AVISO=`«${x.t}»: ${r.g} Quedó la que estaba.`}
     catch(e){if(e.sesion){sinSesion();break}if(e.red)break;if(x.f){sacaCola(x.nid);AVISO=`No quedó guardado «${x.t}»: ${e.message}`;N++}else pon(K_COLA,cola().map(y=>y.nid===x.nid?{...y,error:e.message}:y))}
     pintaCola();
-  }}finally{ENVIANDO=false;pintaCola();if(N&&S){if(AVISO)repinta();trae(false)}}
+  }}finally{ENVIANDO=false;pintaCola();if(N&&S){if(AVISO)repinta();trae(false);if($('fReg')&&$('fReg').querySelector('[name=_cli]'))cliOps()}}
 }
 async function refrescar(){
   if(!S)return;const yo=S.usuario;
   try{const r=await pide('inicio',{tok:S.tok});if(!S||S.usuario!==yo)return;const cambio=JSON.stringify(r)!==JSON.stringify(S);guardaSes(r);if(cambio&&VISTA==='inicio')repinta();else if(cambio&&conMenu()&&['vender','negocio','mas'].includes(VISTA))vMenu(VISTA);else if(cambio&&!conMenu()&&['vender','anotar','negocio','mas'].includes(VISTA))vInicio()}
-  catch(e){if(e.sesion&&!['forma','preg','rev','editar','cuenta','problema','mensajes'].includes(VISTA))sinSesion();else if(!e.red&&!e.sesion&&VISTA==='inicio')msg(e.message,'mal')}
+  catch(e){if(e.sesion&&!['forma','preg','rev','editar','cuenta','problema','mensajes','ecli','cmsg','cmov'].includes(VISTA))sinSesion();else if(!e.red&&!e.sesion&&VISTA==='inicio')msg(e.message,'mal')}
 }
 
 document.addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target,b=f.querySelector('button.btn');
+  if(f.id==='fCli'){CLQ.q=$('cbusca').value.trim();CLQ.p=1;return vClis()}if(f.id==='fEcli')return ecliGuarda();if(f.id==='fCmov')return cmovGuarda(f);
   if(f.id==='fBusca'){LIS.q=$('busca').value.trim();LIS.p=1;LIS.est='';return vLista(DE)}
   if(f.id==='fMsj')return msjManda(f);if(f.id==='fReg')return f.dataset.ed?corrige(f):guardar(f);if(f.id==='fProb')return problema(f);if(f.id==='fClave')return cambiaClave(f);if(f.id==='fRev')return revisa(f);
   if(f.id==='fPreg'&&pin()){const x=armaPin(f,PQA);return x.error?msg(x.error,'mal'):contestaPin(x.d,PQA,x.f)}
@@ -404,14 +409,16 @@ async function abreSitio(){
 }
 document.addEventListener('click',async e=>{
   const s=e.target.closest('a[href="'+SITIO+'"]');if(s&&S&&navigator.onLine!==false){e.preventDefault();return abreSitio()}
+  if(e.target.closest('a[data-wa]')){$('wasi').hidden=false;return}
   const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.cl)return S&&cliClic(b);
   if(b.dataset.op)return toca(b);if(b.dataset.gd)return S&&guiaClic(b);
   if(b.dataset.pin)return S&&clicPin(b);
   if(b.dataset.mp){MISP=+b.dataset.mp;return vMis()}
   if(b.dataset.av){const a=b.dataset.av;if(!S)return;const q=b.dataset.id?qDe(b.dataset.id):miAV()&&AV.q;if(a==='rev')return vRev();if(!q)return;if(a==='abre'){PMIS=false;return vPreg(q)}return contesta(a==='c'?{accion:'confirmar'}:a.startsWith('v|')?{valor:a.slice(2)}:{accion:a},b.dataset.id?q:undefined)}
   if(b.dataset.mnu){const a=b.dataset.mnu;if(!S)return;
     if(a==='visto'){pon(K_AVISO(),1);return vInicio()}if(a==='viejo'||a==='nuevo'){pon(K_VIEJO(),a==='viejo'?1:null);pon(K_AVISO(),1);return vInicio()}
-    if(sucio()&&!confirm('Tienes algo escrito sin guardar. ¿Salir y perderlo?'))return;if(a==='mis')MISP=1;const o={calendario:vCal,mensajes:vMsj,guias:vGuias,cuenta:vCuenta,ultimos:vUltimos,problema:vProblema,mis:()=>vMis()}[a];return o?o():vMenu(a)}
+    if(sucio()&&!confirm('Tienes algo escrito sin guardar. ¿Salir y perderlo?'))return;if(a==='mis')MISP=1;const o={calendario:vCal,mensajes:vMsj,guias:vGuias,cuenta:vCuenta,ultimos:vUltimos,problema:vProblema,mis:()=>vMis(),clis:()=>vClis()}[a];return o?o():vMenu(a)}
   if(b.id==='camp'){if(!S||VISTA==='avisos')return;if(sucio()&&!confirm('Tienes algo escrito sin guardar. ¿Salir y perderlo?'))return;return vAvisos()}
   if(b.dataset.avi)return S&&avisoVa(b.dataset.avi);
   if(b.dataset.cp){CALP=+b.dataset.cp;return calPinta()}if(b.dataset.ck)return aKit(b.dataset.ck);if(b.id==='msjMas'){MSJN+=8;return msjPinta()}
@@ -459,8 +466,8 @@ async function ultHace(b,f,d,t){if(b.disabled)return;document.querySelectorAll('
   try{const r=await pide(f,{tok:S.tok,...d});if(!S||S.usuario!==yo)return;ULT=r;if(VISTA==='ultimos')ultPinta(t);else if(VISTA==='lista')vLista(DE,t);trae(false)}
   catch(e){if(e.sesion)return sinSesion();if(['ultimos','lista'].includes(VISTA)){document.querySelectorAll('[data-ed],[data-ub],[data-ur]').forEach(x=>x.disabled=false);msg(e.message,'mal');$('msg').scrollIntoView({block:'center'})}}}
 function vEditar(x){vForma(x.kit,{v:x.v,nid:x.id,error:''});VISTA='editar';cab('Corregir: '+(TITULO[x.kit]||''),'Cambia lo que haga falta.');$('fReg').dataset.ed=x.h}
-async function corrige(f){const v=leeForma(f),b=f.querySelector('button.btn');if(b.disabled)return;if(!sucio())return msg('No has cambiado nada.','mal');b.disabled=true;msg('Guardando…');const yo=S.usuario;
-  try{const r=await pide('corregir',{tok:S.tok,kit:f.dataset.kit,id:f.dataset.nid,h:f.dataset.ed,v});if(!S||S.usuario!==yo)return;ULT=r;if(f.isConnected&&DE)vLista(DE,'Corregido.');else if(f.isConnected){VISTA='ultimos';cab('Lo último que guardé','Los 10 más recientes de lo que anotas aquí.');ultPinta('Corregido.')}trae(false)}
+async function corrige(f){const v=leeForma(f),b=f.querySelector('button.btn'),de=DC;if(b.disabled)return;if(!sucio())return msg('No has cambiado nada.','mal');const cl=cliDe(f,v);if(cl.error)return msg(cl.error,'mal');b.disabled=true;msg('Guardando…');const yo=S.usuario;
+  try{const r=await pide('corregir',{tok:S.tok,kit:f.dataset.kit,id:f.dataset.nid,h:f.dataset.ed,v,...cl});if(CLIOP)CLIOP.v=1;if(!S||S.usuario!==yo)return;ULT=r;if(f.isConnected&&de)vFicha(de,'Corregido.');else if(f.isConnected&&DE)vLista(DE,'Corregido.');else if(f.isConnected){VISTA='ultimos';cab('Lo último que guardé','Los 10 más recientes de lo que anotas aquí.');ultPinta('Corregido.')}trae(false)}
   catch(e){if(e.sesion)return sinSesion();if(f.isConnected){b.disabled=false;msg(e.message,'mal')}}}
 // ----- lista corta de cada herramienta (tarea 42): de a 8, con buscador y filtros desde 10. El SOEI busca; aquí solo se muestra. -----
 let DE='',LIS=null;const filas=()=>VISTA==='lista'?LIS&&LIS.L||[]:ULT&&ULT.L||[];
@@ -470,7 +477,7 @@ const dia=f=>f===hoy()?'Hoy':f===diaMas(1)?'Mañana':String(f).split('-').revers
 function lisFila(x){const v=x.v,n={ventas:v.que||v.cliente,gastos:v.concepto,clientes:v.nombre,insumos:v.insumo,catalogo:v.item,meta:v.mes}[x.kit]||v.cliente||'Sin nombre',s={ventas:[v.valor!==''&&plata(v.valor),v.pago],gastos:[v.valor!==''&&plata(v.valor),v.tipo],clientes:[v.compro,v.estado],agenda:[v.fecha&&dia(v.fecha)+(v.hora?', '+v.hora:''),v.servicio,v.estado],encargos:[v.pedido,v.entrega&&'Entrega: '+dia(v.entrega),v.estado],cotizaciones:[v.trabajo,v.valor!==''&&plata(v.valor),v.estado],insumos:[v.hay!==''&&'Hay '+v.hay+(v.unidad?' '+v.unidad:''),v.minimo!==''&&'Mínimo '+v.minimo,v.hay!==''&&v.minimo!==''&&+v.hay<=+v.minimo&&'Hay que comprar'],catalogo:[v.precio!==''&&plata(v.precio),v.detalle,v.tiempo],meta:[v.indicador,v.meta!==''&&(/^Ventas/.test(v.indicador)?plata(v.meta):Number(v.meta).toLocaleString('es-CO')),v.resultado!==''&&'Resultado: '+(/^Ventas/.test(v.indicador)?plata(v.resultado):Number(v.resultado).toLocaleString('es-CO'))]}[x.kit]||[];
   return fichaHTML(x,esc(n),v.fecha&&x.kit!=='agenda'?dia(v.fecha):'',s.filter(Boolean).join(' · '))}
 async function vLista(kit,t){
-  const k=S.kits.find(x=>x.id===kit);if(!k)return vInicio();if(!LIS||LIS.kit!==kit)LIS={kit,q:'',est:'',p:1,L:null};const yo=S.usuario,Q=LIS,turno=Q.n_=(Q.n_||0)+1;
+  const k=S.kits.find(x=>x.id===kit);if(!k)return vInicio();if(kit==='clientes'&&S.clis)return vClis();if(!LIS||LIS.kit!==kit)LIS={kit,q:'',est:'',p:1,L:null};const yo=S.usuario,Q=LIS,turno=Q.n_=(Q.n_||0)+1;
   VISTA='lista';DE=kit;cab(k.n,kit==='agenda'?'Primero lo que viene.':'Primero lo último que anotaste.');if(Q.L)lisPinta(t);else $('main').innerHTML='<span class="msg" id="msg" role="status">Cargando…</span>'+`<button type="button" class="btn" data-kit="${esc(kit)}">Anotar</button>`+VOLVER;
   try{const r=await pide('lista',{tok:S.tok,kit,q:Q.q,est:Q.est,p:Q.p});if(!S||S.usuario!==yo||LIS!==Q||Q.n_!==turno)return;Object.assign(Q,{L:r.L,total:r.total,n:r.n,p:r.p,pags:r.pags,E:r.est});if(VISTA==='lista'&&DE===kit)lisPinta(t)}
   catch(e){if(e.sesion)return VISTA==='lista'&&sinSesion();if(VISTA==='lista'&&LIS===Q&&Q.n_===turno)msg(e.message+(e.red?' Puedes anotar: queda guardado en este celular.':''),'mal')}}
@@ -479,14 +486,124 @@ function lisPinta(t){const Q=LIS,y=scrollY,largo=Q.total>10;
   ${largo||Q.q?`<form class="caja" id="fBusca" role="search"><label>Buscar<input id="busca" type="search" maxlength="60" autocomplete="off" value="${esc(Q.q)}"></label><button class="btn g">Buscar</button></form>`:''}${largo&&Q.E.length>1||Q.est?`<div class="chips">${Q.E.map(e=>`<button type="button" data-le="${esc(e[0])}" aria-pressed="${Q.est===e[0]}">${esc(e[0])} (${e[1]})</button>`).join('')}</div>`:''}
   ${Q.L.map(lisFila).join('')||`<div class="caja"><p>${Q.q||Q.est?'No encontramos nada así. Prueba con otra palabra.':'Todavía no has anotado nada aquí. Toca «Anotar» para empezar.'}</p></div>`}
   ${Q.pags>1?`<div class="pags"><button type="button" class="btn g" data-lp="${Q.p-1}"${Q.p>1?'':' disabled'}>Anterior</button><span>${Q.p} de ${Q.pags}</span><button type="button" class="btn g" data-lp="${Q.p+1}"${Q.p<Q.pags?'':' disabled'}>Siguiente</button></div>`:''}${VOLVER}`;msg(t,'ok');if(t)scrollTo(0,0);else scrollTo(0,Q.vio===Q.p?y:0);Q.vio=Q.p}
+// ----- Mis clientes con su historial (tarea 59a). Solo si el SOEI manda «clis». Nada de clientes queda guardado en el celular. -----
+const CLI_K={cot:['Cotización','Cotizaste'],ped:['Pedido','Hizo un pedido'],ven:['Venta','Compró'],deb:['Quedó debiendo','Quedó debiendo'],abo:['Abono','Abonó'],cit:['Cita','Cita'],msg:['Le escribiste','Le escribiste']};
+const fecha=f=>String(f).split('-').reverse().join('/'),cbot=(a,t,c,x)=>`<button type="button" class="${c||'btn g'}" data-cl="${a}"${x||''}>${t}</button>`;
+const ICO='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 3L2 21h20zM12 10v5M12 17.5v1"/></svg>';
+function htmlObs(x){const o=x.o;if(!o)return '';const i=` data-id="${esc(x.id)}" data-n="${esc(x.n)}"`;
+  return `<div class="obs"><p>${ICO}<span>${o.k==='numero'?'Falta el número':`¿Es ${esc(o.con.n)}${o.con.w?', el que termina en '+esc(o.con.w):''}?`}</span></p>${o.k==='numero'?cbot('num','Agregarlo','btn g',i):cbot('si','Sí, es la misma persona','btn g',i+` data-con="${esc(o.con.id)}"`)+cbot('no','No, es otra','btn g',i+` data-con="${esc(o.con.id)}"`)}</div>`}
+const htmlCliFalta=()=>{const a=miAV();return S.clis&&a&&a.cli?`<div class="caja aviso" id="cfalta"><p><b>Te falta terminar: ${plural(a.cli,'cliente','clientes')}</b></p>${cbot('faltan','Ver cuáles')}</div>`:''};
+function cliFaltan(){CLQ={q:'',falta:true,p:1};return vClis()}
+const cargando=()=>'<span class="msg" id="msg" role="status">Cargando…</span>'+VOLVER;
+async function vClis(t){
+  VISTA='clis';DE='';cab('Mis clientes','Primero lo último que pasó.');$('main').innerHTML=cargando();scrollTo(0,0);const yo=S.usuario,m=$('msg');
+  try{const r=await pide('clis',{tok:S.tok,q:CLQ.q,p:CLQ.p,que:CLQ.falta?'falta':''});if(!S||S.usuario!==yo||!m.isConnected)return;CLQ.p=r.p;if(miAV()){ponAV({...AV,cli:r.falta||undefined});campana()}clisPinta(r,t)}
+  catch(e){if(!S||S.usuario!==yo||!m.isConnected)return;if(e.sesion)return sinSesion();$('main').innerHTML=`<span class="msg" id="msg" role="status"></span><div id="cola">${htmlCola()}</div>${VOLVER}`;msg((t?t+' ':'')+e.message,'mal')}}
+function clisPinta(r,t){
+  const T=r.tot,n=(x,d)=>`<p><b>${x}</b>${d}</p>`,nu=(T.cot===undefined?'':n(T.cot,'cotizaciones')+n(T.ac,'aceptadas'+(T.pct===undefined?'':` (${T.pct} %)`)))+(T.ven===undefined?'':n(T.ven,'ventas: '+plata(T.tot)));
+  $('main').innerHTML=`<span class="msg" id="msg" role="status"></span><div id="cola">${htmlCola()}</div>${cbot('nuevo','Agregar','btn')}${nu?`<div class="nu">${nu}</div>`:''}
+  ${r.total>10||CLQ.q?`<form class="caja" id="fCli" role="search"><label>Buscar<input id="cbusca" type="search" maxlength="60" autocomplete="off" value="${esc(CLQ.q)}"></label><button class="btn g">Buscar</button></form>`:''}${r.falta>0||CLQ.falta?`<div class="chips">${cbot('falta',CLQ.falta?'Ver todos':`Te falta terminar (${r.falta})`,'',` aria-pressed="${CLQ.falta}"`)}</div>`:''}
+  ${r.L.map(x=>`<div class="grupo"><button type="button" class="mop" data-cl="ver" data-id="${esc(x.id)}"><span>${esc(x.n)}<small>${x.u?CLI_K[x.u.k][1]+' el '+fecha(x.u.f):'Sin historial'}</small></span>${x.debe>0?`<b class="debe">Debe ${plata(x.debe)}</b>`:x.tot>0?`<b>${plata(x.tot)}</b>`:''}</button>${htmlObs(x)}</div>`).join('')||`<div class="caja"><p>${CLQ.q||CLQ.falta?'No encontramos nada así.':'Todavía no tienes clientes. Toca «Agregar».'}</p></div>`}
+  ${r.pags>1?`<div class="pags">${cbot('pag','Anterior','btn g',` data-p="${r.p-1}"${r.p>1?'':' disabled'}`)}<span>${r.p} de ${r.pags}</span>${cbot('pag','Siguiente','btn g',` data-p="${r.p+1}"${r.p<r.pags?'':' disabled'}`)}</div>`:''}${VOLVER}`;msg(t,'ok')}
+async function vFicha(id,t){
+  VISTA='cli';DE='';if(!FIC||FIC.id!==id)FIC={id,n:'Cliente'};cab(FIC.n,'Tu cliente');$('main').innerHTML=cargando();const yo=S.usuario,m=$('msg');
+  try{const r=await pide('cli',{tok:S.tok,id});if(S&&S.usuario===yo&&m.isConnected)fichaPinta(r,t)}
+  catch(e){if(!S||S.usuario!==yo||!m.isConnected)return;if(e.sesion)return sinSesion();msg((t?t+' ':'')+e.message,'mal')}}
+/** Después de anotar desde una ficha. Si el cliente apenas quedó en la lista, cambia su número interno: se busca por nombre. */
+async function cliVuelve(id,t){
+  if(!id.startsWith('N:'))return vFicha(id,t);const yo=S.usuario,n=FIC&&FIC.n,L=await cliOps(),M=(L||[]).filter(y=>y.n===n),x=M.length===1&&M[0];if(!S||S.usuario!==yo)return;return x?vFicha(x.id,t):vClis(t)}
+function fichaPinta(r,t){
+  FIC=r;VISTA='cli';DE='';cab(r.n,'Tu cliente');const n=(x,d)=>`<p><b>${x}</b>${d}</p>`;
+  const nu=(r.cot===undefined?'':n(r.cot,`cotizaciones, ${r.ac} aceptadas`))+(r.ven===undefined?'':n(r.ven,'ventas')+n(plata(r.tot),'ha comprado'));
+  $('main').innerHTML=`<span class="msg" id="msg" role="status"></span><div class="caja"><p>${r.w?esc(r.w):'Sin número'}</p>${htmlObs(r)}${nu?`<div class="nu">${nu}</div>`:''}${r.debe>0?`<p class="debe"><b>Te debe ${plata(r.debe)}</b></p>`:''}
+  ${r.puede.includes('cotizaciones')&&enApp_('cotizaciones')?cbot('cot','Hacer cotización','btn'):''}${cbot('msj','Escribirle')}${cbot('edit','Editar datos')}</div><h2>Historial</h2>${r.total>100?`<p class="suave">Aquí salen los últimos 100 de ${r.total}.</p>`:''}
+  ${r.H.map(x=>`<div class="caja ancho"><p><b>${CLI_K[x.k][0]}${x.v===''?'':' · '+plata(x.v)}</b></p><p class="suave">${fecha(x.f)}</p>${x.t?`<p class="largo">${esc(x.t)}</p>`:''}${x.e?`<p class="suave">${esc(x.e)}</p>`:''}${x.rid?cbot('mueve','No es de este cliente','lnk',` data-rid="${esc(x.rid)}"`):''}</div>`).join('')||'<div class="caja"><p>Aquí sale lo que le cotices, te compre o agendes.</p></div>'}
+  ${r.con.map(c=>`<div class="caja ancho"><p>También anotado como: <b>${esc(c.n)}</b></p>${cbot('sep','Separar','btn g',` data-de="${esc(c.de)}" data-n="${esc(c.n)}"`)}</div>`).join('')}${cbot('quita','Quitar a este cliente')}${VOLVER}`;msg(t,'ok');scrollTo(0,0)}
+/** Una sola petición a la vez: los botones quedan quietos hasta que el SOEI responda. */
+async function cliHace(f,d,sigue){
+  const B=[...document.querySelectorAll('main button:not(:disabled)')],yo=S.usuario,m=$('msg');B.forEach(x=>x.disabled=true);msg('Un momento…');
+  try{const r=await pide(f,{tok:S.tok,...d});if(!S||S.usuario!==yo)return;if(CLIOP)CLIOP.v=1;trae(false);if(m.isConnected)sigue(r)}
+  catch(e){if(!S||S.usuario!==yo)return;if(e.sesion)return sinSesion();B.forEach(x=>x.disabled=false);if(m.isConnected){msg(e.message,'mal');m.scrollIntoView({block:'center'})}}}
+function vEcli(c,de,t){
+  ECL={...c,de};VISTA='ecli';DE='';cab(c.id?'Editar datos':'Agregar cliente',c.id?c.n:'');
+  $('main').innerHTML=`<form class="caja" id="fEcli"><label>Nombre<input name="nombre" maxlength="120" autocomplete="off" value="${esc(c.n)}"></label><label>Número de celular<input name="whatsapp" type="tel" inputmode="tel" maxlength="30" autocomplete="off" value="${esc(c.w)}"></label><button class="btn">Guardar</button><span class="msg" id="msg" role="status"></span></form>${c.reg?cbot('mas','Más datos'):''}${VOLVER}`;
+  const f=$('fEcli');f.dataset.ini=JSON.stringify(leeForma(f));msg(t,'mal');scrollTo(0,0)}
+function ecliGuarda(){const f=$('fEcli');if(f.querySelector('button').disabled)return;const v=leeForma(f);cliHace('cliGuarda',{id:ECL.id,nombre:v.nombre,whatsapp:v.whatsapp},r=>fichaPinta(r,'Guardado.'))}
+function vCmsg(){
+  if(!FIC.w)return vEcli(FIC,'cli','Primero agrega su número para escribirle.');
+  const u=FIC.H.find(x=>x.k==='cot'),txt=`Hola, ${FIC.n.split(' ')[0]}. Te escribe ${FIC.neg}.`+(u&&u.e==='Enviada'?` ¿Pudiste ver la cotización${u.t?' de '+u.t:''}?`:'');
+  VISTA='cmsg';cab('Escribirle',FIC.n);$('main').innerHTML=`<form class="caja" id="fCmsg"><label>Tu mensaje<textarea name="texto" rows="4" maxlength="600">${esc(txt)}</textarea></label><p class="suave">El SOEI no lee ni guarda tus conversaciones.</p><a class="btn" data-wa target="_blank" rel="noopener noreferrer">Abrir WhatsApp</a><div class="campos" id="wasi" hidden><p><b>¿Lo enviaste?</b></p>${cbot('wsi','Sí, anótalo','btn')}${cbot('wno','No')}</div><span class="msg" id="msg" role="status"></span></form>${VOLVER}`;
+  const f=$('fCmsg');f.dataset.nid=nid();f.dataset.ini=JSON.stringify(leeForma(f));waPone();scrollTo(0,0)}
+function waPone(){const f=$('fCmsg'),d=FIC.w.replace(/\D/g,'');f.querySelector('[data-wa]').href=`https://wa.me/${d.length===10&&d[0]==='3'?'57':''}${d}?text=${encodeURIComponent(f.querySelector('textarea').value)}`}
+// ----- escoger el cliente en un formulario -----
+async function cliOps(){
+  if(CLIOP&&!CLIOP.v)return CLIOP.L;const yo=S.usuario;
+  try{const L=await pide('cliOp',{tok:S.tok});if(!S||S.usuario!==yo)return null;CLIOP={L};cliLlena();return L}catch(e){return S&&S.usuario===yo&&CLIOP?CLIOP.L:null}}
+/** La lista cambió con un formulario abierto: se vuelve a llenar. Si lo escogido ya no está, queda su nombre escrito. */
+function cliLlena(){
+  const f=$('fReg'),sel=f&&f.querySelector('[name=_cli]');if(!sel)return;const L=CLIOP.L,v=sel.value,d=f.dataset,q=f.querySelector('[data-cfil]');f.CL=L;
+  if(!v||v==='='||v==='nuevo'||L.some(x=>x.id===v)){sel.innerHTML=opsCli(L,v,d.cli0==='='||v==='='?d.n0:'',q&&q.value);return}
+  const i=f.querySelector('[name=cliente]'),lab=document.createElement('label');delete d.qcli;f.querySelector('[data-csel]').remove();i.type='text';i.maxLength=2000;i.autocomplete='off';i.before(lab);lab.append('Cliente',i);waCampo(f,false,v===d.cli0?d.w0:undefined)}
+function opsCli(L,v,extra,q){
+  const o=(id,t)=>`<option value="${esc(id)}"${id===v?' selected':''}>${esc(t)}</option>`,n={};L.forEach(x=>n[x.n]=(n[x.n]||0)+1);q=(q||'').toLowerCase();
+  return o('','Escoge')+(extra?o('=',extra):'')+L.filter(x=>x.id===v||x.n.toLowerCase().includes(q)).map(x=>o(x.id,x.n+(n[x.n]>1&&x.w?' · '+x.w:''))).join('')+o('nuevo','Agregar otro')}
+function htmlSel(L,v,extra){return `<div class="campos" data-csel>${L.length>30?'<label>Buscar en la lista<input type="search" data-cfil autocomplete="off"></label>':''}<label>Cliente<select name="_cli">${opsCli(L,v,extra)}</select></label><div class="campos" data-cnew${v==='nuevo'?'':' hidden'}><label>Nombre<input data-cn maxlength="120" autocomplete="off"></label><label>Número de celular<input name="_cliw" type="tel" inputmode="tel" maxlength="20" autocomplete="off"></label><p class="suave">Si no lo tienes, lo agregas después.</p></div></div>`}
+const waCampo=(f,oculta,v)=>{const w=f.querySelector('[name=whatsapp]');if(!w)return;if(v!==undefined)w.value=v;w.closest('label').hidden=oculta};
+/** Cambia el texto «Cliente» por la lista. Mientras carga, sin internet o si ya escribió algo, queda como siempre. */
+async function cliSel(f,item,pre){
+  const i=f.querySelector('input[name=cliente]');if(!S.clis||!i||f.dataset.kit==='clientes')return;const t0=i.value,L=await cliOps();if(!L||!f.isConnected||i.value!==t0)return;
+  const w=f.querySelector('[name=whatsapp]'),w0=item&&w?w.value:'',q=f.dataset.qcli;let v='',cli0='';
+  if(q&&(q==='nuevo'||L.some(x=>x.id===q)))v=q;else if(t0){let M=L.filter(x=>x.n===t0);if(M.length>1&&w0)M=M.filter(x=>x.w===w0.replace(/\D/g,'').slice(-4));v=M.length===1?M[0].id:'='}
+  if(item)cli0=v;f.CL=L;Object.assign(f.dataset,{cli0,n0:t0,w0});
+  const lab=i.closest('label');i.type='hidden';lab.replaceWith(i);i.insertAdjacentHTML('afterend',htmlSel(L,v,v==='='?t0:''));
+  if(v==='nuevo'){f.querySelector('[data-cn]').value=t0;f.querySelector('[name=_cliw]').value=f.dataset.qcliw||''}
+  if(v&&v!=='=')waCampo(f,true,v===cli0?undefined:'');
+  const antes=JSON.parse(f.dataset.ini);f.dataset.ini=JSON.stringify(Object.fromEntries(Object.entries(leeForma(f)).map(([k,x])=>[k,k==='cliente'||!(k in antes)||k==='whatsapp'&&!x?x:antes[k]])))}
+function cliCambia(f){
+  const v=f.querySelector('[name=_cli]').value,i=f.querySelector('[name=cliente]'),cn=f.querySelector('[data-cn]'),d=f.dataset;f.querySelector('[data-cnew]').hidden=v!=='nuevo';if(!i)return;
+  const x=(f.CL||[]).find(y=>y.id===v),igual=v===d.cli0||v==='=';
+  i.value=v==='nuevo'?cn.value.trim():igual?v?d.n0:'':x?x.n:'';
+  waCampo(f,!!v&&v!=='=',v!=='nuevo'&&igual?d.w0:'')}
+/** Saca de lo escrito qué cliente se escogió. «cli» solo va si se escogió algo. */
+function cliDe(f,v){
+  const s=v._cli,w=v._cliw,d=f.dataset,q=d.qcli&&v.cliente===d.qn?{cli:d.qcli,cliw:d.qcliw||undefined}:{};delete v._cli;delete v._cliw;
+  if(s===undefined)return q;if(s==='nuevo')return v.cliente?{cli:s,cliw:w||undefined}:w?{error:'Escribe el nombre del cliente.'}:{};
+  return s===d.cli0||s==='='?q:s?{cli:s}:{}}
+// ----- pasar un registro a otro cliente -----
+async function vCmov(rid){
+  VISTA='cmov';cab('¿De quién es?',FIC.n);$('main').innerHTML=cargando();const yo=S.usuario,m=$('msg'),L=await cliOps();if(!S||S.usuario!==yo||!m.isConnected)return;
+  if(!L)return msg('No se pudo traer tu lista. Revisa tu internet e intenta de nuevo.','mal');const O=L.filter(x=>x.id!==FIC.id);
+  $('main').innerHTML=`<form class="caja" id="fCmov">${htmlSel(O,'','')}<button class="btn">Pasarlo</button><span class="msg" id="msg" role="status"></span></form>${VOLVER}`;
+  const f=$('fCmov');f.CL=O;f.dataset.rid=rid;f.dataset.ini=JSON.stringify(leeForma(f));scrollTo(0,0)}
+function cmovGuarda(f){
+  if(f.querySelector('button.btn').disabled)return;const v=leeForma(f),n=f.querySelector('[data-cn]').value.trim();if(!v._cli)return msg('Escoge un cliente.','mal');if(v._cli==='nuevo'&&!n)return msg('Escribe el nombre.','mal');
+  cliHace('cliMueve',{id:FIC.id,rid:f.dataset.rid,...(v._cli==='nuevo'?{nombre:n,whatsapp:v._cliw}:{a:v._cli})},r=>r?fichaPinta(r,'Listo. Ya lo pasamos.'):vClis('Listo. Ya lo pasamos.'))}
+function cliClic(b){
+  const a=b.dataset.cl,id=b.dataset.id,enLista=VISTA==='clis';
+  if(a==='ver')return vFicha(id);if(a==='pag'){CLQ.p=+b.dataset.p;return vClis()}if(a==='falta'){CLQ.falta=!CLQ.falta;CLQ.p=1;return vClis()}if(a==='faltan')return cliFaltan();
+  if(a==='nuevo')return vEcli({n:'',w:''},'clis');if(a==='num')return enLista?vEcli({id,n:b.dataset.n,w:''},'clis'):vEcli(FIC,'cli');
+  if(a==='si'||a==='no')return cliHace('cliDecide',{id,con:b.dataset.con,si:a==='si'},r=>enLista?vClis('Listo.'):fichaPinta(r,'Listo.'));
+  if(a==='edit')return vEcli(FIC,'cli');
+  if(a==='mas'){if(sucio()&&!confirm('Tienes algo escrito sin guardar. ¿Seguir y perderlo?'))return;DC=FIC.id;return vEditar({kit:'clientes',id:ECL.reg.id,h:ECL.reg.h,v:ECL.reg.v})}
+  if(a==='cot'){PRE={id:FIC.id,n:FIC.n};DC=FIC.id;VISTA='forma';return vForma('cotizaciones')}
+  if(a==='msj')return vCmsg();if(a==='wno')return fichaPinta(FIC);
+  if(a==='wsi')return cliHace('cliMsj',{id:FIC.id,nid:$('fCmsg').dataset.nid},r=>fichaPinta(r,'Anotado.'));
+  if(a==='mueve')return vCmov(b.dataset.rid);
+  if(a==='sep'){if(confirm(`¿Separar «${b.dataset.n}»? Queda como otro cliente.`))cliHace('cliSepara',{id:FIC.id,de:b.dataset.de},r=>fichaPinta(r,'Separado.'));return}
+  if(a==='quita'){if(confirm('Sale de tu lista. Sus ventas y cotizaciones se quedan en tus cuentas. Lo puedes recuperar 30 días en «Lo último que guardé».'))cliHace('cliQuita',{id:FIC.id},()=>vClis('Quitado.'))}}
+document.addEventListener('change',e=>{if(e.target.name==='_cli')cliCambia(e.target.form)});
+document.addEventListener('input',e=>{const x=e.target,f=x.form;if(!f)return;if(f.id==='fCmsg')return waPone();
+  if(x.hasAttribute('data-cn')){const i=f.querySelector('[name=cliente]');if(i)i.value=x.value.trim()}
+  if(x.hasAttribute('data-cfil')){const s=f.querySelector('[name=_cli]');s.innerHTML=opsCli(f.CL,s.value,f.dataset.cli0==='='||s.value==='='?f.dataset.n0:'',x.value)}});
 // ----- campanita (tarea 42): junta lo que ya calcula el SOEI. Uno por asunto, máximo 5, y se va cuando se resuelve. -----
-const K_VIO=()=>'soei-app-vio'+(S.menu?'-m':'')+'|'+S.usuario,misKits=()=>S.menu?S.menu.vender.concat(S.menu.negocio):S.kits.filter(k=>!['insumos',...NO_DIA].includes(k.id)).map(k=>[k.id,k.n]);
+const K_VIO=()=>'soei-app-vio'+(S.menu?'-m':'')+'|'+S.usuario,misKits=()=>S.menu?S.menu.vender.concat(S.menu.negocio).filter((x,i,a)=>!S.clis||a.findIndex(y=>y[0]===x[0])===i):S.kits.filter(k=>!['insumos',...NO_DIA].includes(k.id)).map(k=>[k.id,k.n]);
 function avisos(){
   if(!S)return [];const a=miAV(),p=a&&a.paso||{},M=diaMas(1);let vio=lee(K_VIO(),null);if(!vio){vio=misKits().map(x=>x[0]);pon(K_VIO(),vio)}
   const L=(a&&a.av||[]).filter(x=>x.k!=='cita'||x.f===hoy()||x.f===M).map(x=>x.k==='cita'?{...x,g:x.f===hoy()?2:5,id:'cita|'+x.f,t:(x.f===hoy()?'Hoy tienes ':'Mañana tienes ')+x.t}:{...x,id:x.k});
   if(p.k==='rev'&&!mia().some(x=>x.f==='revision'))L.push({g:4,id:'rev',t:'Cuéntanos cómo te fue esta semana',d:'Son tres preguntas cortas'});
   else if(p.k==='fal')L.push({g:7,id:'paso',t:p.t,d:'Tu siguiente paso'});else if(a&&a.q&&!guiaYa())L.push({g:7,id:'q',t:a.q.t,d:'Una pregunta corta'});
   if(a&&a.pin&&!guiaYa()){const F=a.pin.falta.filter(q=>!enCola(q.id)),q=a.pin.q&&!enCola(a.pin.q.id)?a.pin.q:null;if(F.length||q)L.push({g:7,id:'q',t:F.length?plural(F.length,'respuesta a medias','respuestas a medias'):q.t,d:F.length?'Te falta terminar':'Una pregunta corta'})}
+  if(S.clis&&a&&a.cli)L.push({g:7,id:'clis',t:'Te falta terminar: '+plural(a.cli,'cliente','clientes'),d:'Mis clientes'});
   misKits().filter(x=>!vio.includes(x[0])).forEach(x=>L.push({g:8,id:'kit|'+x[0],t:'Herramienta nueva: '+x[1],d:'Tócala para conocerla'}));
   return L.sort((x,y)=>x.g-y.g)}
 function campana(){const c=$('camp'),n=$('campN');c.hidden=!S;if(!S)return;const L=avisos().length;n.hidden=!L;n.textContent=L>9?'9+':L;c.setAttribute('aria-label',L?'Avisos: '+L:'Avisos: estás al día')}
@@ -495,7 +612,7 @@ function vAvisos(){
   $('main').innerHTML=`<span class="msg" id="msg" role="status"></span>${a&&a.viejo?'<p class="suave">Sin conexión. Puede faltar algo nuevo.</p>':''}${L.slice(0,5).map(x=>`<button type="button" class="mop" data-avi="${esc(x.id)}"><span>${esc(x.t)}<small>${esc(x.d)}</small></span></button>`).join('')||'<div class="caja"><p><b>Estás al día.</b></p><p class="suave">Cuando haya algo por hacer, sale aquí.</p></div>'}${L.length>5?`<p class="suave">Hay ${L.length-5} más. Salen cuando resuelvas estos.</p>`:''}${VOLVER}`;scrollTo(0,0)}
 function aKit(k){if(k==='mensajes')return vMsj();if(k==='calendario')return vCal();if(enApp_(k)){LIS=null;return vLista(k)}return navigator.onLine===false?msg('Esto se abre en el sitio y necesita internet.','mal'):abreSitio()}
 function avisoVa(id){const [a,k]=id.split('|'),x=avisos().find(y=>y.id===id);if(!x)return vAvisos();
-  if(a==='rev')return vRev();if(a==='q'){if(PH&&PH.luego)PH=null;vInicio();const e=pin()&&$('falta')||$('preg');return e&&e.scrollIntoView({block:'center'})}
+  if(a==='clis')return cliFaltan();if(a==='rev')return vRev();if(a==='q'){if(PH&&PH.luego)PH=null;vInicio();const e=pin()&&$('falta')||$('preg');return e&&e.scrollIntoView({block:'center'})}
   if(a==='paso'){const p=AV.paso;return !p.r&&enApp_(p.kit)?vForma(p.kit):aKit('')}
   if(a==='kit'){pon(K_VIO(),lee(K_VIO(),[]).concat(k));campana();return aKit(k)}return aKit(x.ir)}
 // ----- calendario y mensajes dentro de la app (tarea 42, partes 2 y 3) -----
