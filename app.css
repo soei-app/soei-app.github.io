@@ -53,3 +53,6 @@ progress::-webkit-progress-value{background:var(--blue)}
 progress::-moz-progress-bar{background:var(--blue)}
 .mio{background:var(--sky)}
 .largo{white-space:pre-wrap;overflow-wrap:anywhere}
+.lgv{max-width:100%;height:auto;border:1.5px solid var(--line);border-radius:12px}
+input[type=file]{padding:12px}
+.prec{overflow-wrap:anywhere;grid-template-columns:minmax(0,1fr)}.prec p{margin:0}

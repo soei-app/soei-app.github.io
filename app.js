@@ -22,11 +22,11 @@ async function pide(f,d){
 }
 // ----- «atrás» del celular (tarea 34): cada pantalla deja su marca en el historial y vuelve a la de antes. En el inicio, sale. -----
 let NIV=(history.state||{}).n||0,IGN=0;
-const DE_MAS=['mensajes','guias','cuenta','ultimos','problema'],BASE=['inicio','entrar'];
-const padre=()=>!S?'entrar':VISTA==='lista'?conMenu()?deBoton(DE):'inicio':VISTA==='editar'?DE?'lista':'ultimos':VISTA==='forma'&&DE?'lista':VISTA==='calendario'&&conMenu()?'negocio':VISTA==='forma'&&conMenu()&&diario().length>1?'anotar':DE_MAS.includes(VISTA)&&conMenu()?'mas':'inicio';
-const hondo=()=>BASE.includes(VISTA)?0:VISTA==='editar'||(VISTA==='forma'&&DE)?conMenu()?3:2:S&&padre()!=='inicio'&&conMenu()?2:1;
+const DE_MAS=['mensajes','guias','cuenta','ultimos','problema','mis'],BASE=['inicio','entrar'];
+const padre=()=>!S?'entrar':VISTA==='preg'&&PMIS?'mis':VISTA==='lista'?conMenu()?deBoton(DE):'inicio':VISTA==='editar'?DE?'lista':'ultimos':VISTA==='forma'&&DE?'lista':VISTA==='calendario'&&conMenu()?'negocio':VISTA==='forma'&&conMenu()&&diario().length>1?'anotar':DE_MAS.includes(VISTA)&&conMenu()?'mas':'inicio';
+const hondo=()=>BASE.includes(VISTA)?0:VISTA==='preg'&&PMIS?conMenu()?3:2:VISTA==='editar'||(VISTA==='forma'&&DE)?conMenu()?3:2:S&&padre()!=='inicio'&&conMenu()?2:1;
 function nivel(){const d=hondo();while(NIV<d)history.pushState({n:++NIV},'');if(NIV>d&&!IGN){IGN=1;history.go(d-NIV);NIV=d}}
-function vuelve(){const p=padre();if(p==='entrar')return vEntrar();if(p==='ultimos')return vUltimos();if(p==='lista')return vLista(DE);return p==='inicio'?vInicio():vMenu(p)}
+function vuelve(){const p=padre();if(p==='entrar')return vEntrar();if(p==='mis')return vMis();if(p==='ultimos')return vUltimos();if(p==='lista')return vLista(DE);return p==='inicio'?vInicio():vMenu(p)}
 addEventListener('popstate',e=>{const n=(e.state||{}).n||0;if(IGN){IGN=0;NIV=n;return nivel()}
   if(n>=NIV){NIV=n;return nivel()}NIV=n;if(sucio()&&!confirm('Tienes algo escrito sin guardar. ¿Volver y perderlo?'))return nivel();vuelve()});
 function cab(t,s){barra();nivel();$('tit').textContent=t;$('sub').textContent=s||'';campana()}
@@ -69,7 +69,7 @@ function vCorreo(t){
   :`<form class="caja" id="fCorreo"><label>Tu correo<input id="mail" type="email" autocomplete="email" maxlength="120" required></label><label>Tu contraseña actual<input id="clave" type="password" autocomplete="current-password" maxlength="200" required></label><button class="btn">Enviarme un código</button>${F_MSG}${F_VOL}`;
 }
 function dentro(r){if(r.cambiar)return vCambiar(r.ticket);guardaSes(r);if(AV&&AV.u!==S.usuario)ponAV(null);vInicio();entrada()}
-function sinSesion(){if(S)pon(K_SES,null);S=null;ponAV(null);vEntrar('Tu sesión terminó. Entra de nuevo.')}
+function sinSesion(){if(S)pon(K_SES,null);S=null;ponAV(null);pinCero();vEntrar('Tu sesión terminó. Entra de nuevo.')}
 
 // ----- menú de cinco botones (tarea 35): mismos nombres e íconos del sitio -----
 const MNU=[['inicio','Inicio','M3 11l9-8 9 8v10h-6v-6H9v6H3z'],['vender','Vender','M4 9v6h4l8 5V4L8 9zM19 9a4 4 0 0 1 0 6'],['anotar','Anotar','M4 20l1-5L16 4l4 4L9 19z'],['negocio','Negocio','M3 8h18v12H3zM9 8V5h6v3M3 13h18'],['mas','Más','M4 7h16M4 12h16M4 17h16']];
@@ -89,7 +89,7 @@ function vMenu(v){DE='';
   if(v==='anotar'&&diario().length===1)return vForma(diario()[0].id);
   VISTA=v;const M=S.menu,L=M[v]||[];let h='';
   if(v==='anotar'){cab('Anotar','¿Qué pasó hoy?');h=diario().length?`<div class="rejilla">${diario().map(k=>`<button type="button" class="btn" data-kit="${esc(k.id)}">${esc(TITULO[k.id]||k.n)}</button>`).join('')}</div>`:'<div class="caja"><p>Todavía no tienes herramientas para anotar desde aquí.</p></div>'}
-  else if(v==='mas'){cab('Más','Tu cuenta y ayuda');h=alSitio('Mi avance')+(M.mensajes?aqui('mensajes','Mensajes con Daniel','Leer y responder aquí'):'')+mBot('ultimos','Lo último que guardé')+mBot('problema','Tengo un problema')+(M.guias?mBot('guias','Guías de uso'):'')+(S.sinCorreo?'<button type="button" class="btn g" id="bCorreo">Agregar mi correo</button>':'')+htmlInstalar()+(M.volver?mBot('viejo','Volver al menú anterior'):'')+mBot('cuenta','Mi cuenta')+SALIR}
+  else if(v==='mas'){cab('Más','Tu cuenta y ayuda');h=alSitio('Mi avance')+(M.mensajes?aqui('mensajes','Mensajes con Daniel','Leer y responder aquí'):'')+(pin()?mBot('mis','Mis respuestas'):'')+mBot('ultimos','Lo último que guardé')+mBot('problema','Tengo un problema')+(M.guias?mBot('guias','Guías de uso'):'')+(S.sinCorreo?'<button type="button" class="btn g" id="bCorreo">Agregar mi correo</button>':'')+htmlInstalar()+(M.volver?mBot('viejo','Volver al menú anterior'):'')+mBot('cuenta','Mi cuenta')+SALIR}
   else{cab(v==='vender'?'Vender':'Negocio',v==='vender'?'Para conseguir clientes':'Todo en orden');h=L.length?L.map(alKit).join(''):`<div class="caja"><p>${v==='vender'?'Aquí van tu marca, tus publicaciones, tus precios y tus clientes.':'Aquí van tu agenda, tu inventario, tus gastos y quién te debe.'}</p><p class="suave">Todavía no tienes una herramienta aquí. Se abren según tu plan y lo que nos cuentas de tu negocio.</p></div>`+alSitio('Contar más de mi negocio');if(v==='vender')h=crpCaja()+h}
   $('main').innerHTML=h;scrollTo(0,0)}
 // Tarea 50 · Conectar la carpeta de fotos. Solo llega si Daniel la encendió. La guía está en el sitio y aquí se dice.
@@ -112,15 +112,15 @@ const enCola=pid=>mia().some(x=>x.d&&x.d.pid===pid);
 function trae(entra,tras){return TURNO=TURNO.then(()=>traeYa(entra,tras)).catch(()=>{})}
 async function traeYa(entra,tras){
   if(!S)return;const yo=S.usuario,a=miAV(),id=a&&a.q?a.q.id:'';
-  try{const r=await pide('avance',{tok:S.tok,entra:!!entra,q:id});if(!S||S.usuario!==yo)return;
-    const b=miAV(),q=r.q&&!enCola(r.q.id)?r.q:b&&b.q&&(r.viva||b.q.id!==id)&&!enCola(b.q.id)?b.q:null;ponAV({u:yo,h:Date.now(),pct:r.pct,paso:r.paso,meta:r.meta,q,guia:r.guia||null,cam:r.cam||null,av:r.av||[]});campana();if(VISTA==='avisos')vAvisos();
+  try{const r=await pide('avance',{tok:S.tok,entra:!!entra,pin:true,q:a&&a.pin?a.pin.q?a.pin.q.id:'':id,salta:enviando()});if(!S||S.usuario!==yo)return;
+    const b=miAV(),q=r.q&&!enCola(r.q.id)?r.q:b&&b.q&&(r.viva||b.q.id!==id)&&!enCola(b.q.id)?b.q:null;ponAV({u:yo,h:Date.now(),pct:r.pct,paso:r.paso,meta:r.meta,q,guia:r.guia||null,cam:r.cam||null,av:r.av||[],pin:r.pin||null});campana();if(VISTA==='avisos')vAvisos();
     if(tras){const t=subio(b?b.pct:null);if(VISTA==='inicio')vInicio(tras+' '+t,'ok');else if(VISTA==='forma'&&$('msg').classList.contains('ok'))msg(tras+' '+t,'ok')}else repinta()}
   catch(e){if(e.sesion){if(!['forma','preg','rev','editar','cuenta','problema','mensajes'].includes(VISTA))sinSesion()}else if(miAV()){ponAV({...AV,viejo:true});if(!tras)repinta()}}
 }
 /** Lo que cambió al guardar, sin prometer. */
 function subio(de){const a=miAV(),n=a.pct;if(de!=null&&n>de)return `Tu avance subió de ${de} % a ${n} %.`;return `Tu avance va en ${n} %.`+(a.paso.k==='fal'?' Sigue: '+a.paso.t+'.':'')}
 function repinta(){if(VISTA==='inicio'){const m=AVISO?null:$('msg');vInicio(m&&m.textContent,m&&m.className.replace('msg','').trim())}}
-function entrada(){VIO=Date.now();enviar();trae(true)}
+function entrada(){VIO=Date.now();PH=null;enviar();trae(true)}
 const aBot=(a,t,g)=>`<button type="button" class="btn${g?' g':''}" data-av="${esc(a)}">${esc(t)}</button>`,aSitio=t=>`<a class="btn g" href="${esc(SITIO)}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>`;
 const barraPct=(n,t)=>`<progress max="100" value="${Math.max(0,Math.min(100,n))}" aria-label="${esc(t)}"></progress>`;
 function htmlPaso(){
@@ -131,15 +131,105 @@ function htmlPaso(){
   return conMenu()&&diario().length?c('Anota lo que pasó hoy','Con eso sube tu avance.','<button type="button" class="btn" data-mnu="anotar">Anotar</button>'):'';
 }
 /** Lo que se toca de una vez va en el inicio; lo que se escribe abre su pantalla. */
-function htmlPreg(){
-  const a=miAV(),q=a&&a.q;if(!q)return '';let b='';
-  if(q.tipo==='sitio')b=aSitio('Responder en el sitio');
+function htmlPreg(){return pin()?htmlPin():htmlTarjeta(miAV()&&AV.q)}
+function htmlTarjeta(q,id){
+  if(!q)return '';let b='';const aBot=(a,t,g)=>`<button type="button" class="btn${g?' g':''}" data-av="${esc(a)}"${id?` data-id="${esc(q.id)}"`:''}>${esc(t)}</button>`,I=id?` data-id="${esc(q.id)}"`:'';
+  if(q.tipo==='sitio')b=id?`<p class="suave">Esta todavía no se puede responder en la app.</p><button type="button" class="btn g" data-pin="sitio"${I}>Responder en el sitio</button>`:aSitio('Responder en el sitio');
   else if(q.otro)b=q.otro.map((o,i)=>aBot(i===1?'c':'v|'+o[0],o[1],1)).join('');
   else if(q.ya)b=`<p>Ya lo tenemos: <b>${esc(q.ya)}</b>. ¿Sigue igual?</p>`+aBot('c','Sí',1)+aBot('abre','Cambiar',1);
   else if(q.tipo==='op')b=q.ops.map(o=>aBot('v|'+o,o,1)).join('');
   else b=aBot('abre','Responder',1);
-  return `<div class="caja" id="preg"><h2>Una pregunta corta</h2><p><b>${esc(q.t)}</b></p>${q.para?`<p class="suave">Para qué sirve: ${esc(q.para)}</p>`:''}<div class="ops">${b}</div><div class="fila">${q.nose?'<button type="button" class="lnk" data-av="nose">No sé</button>':''}<button type="button" class="lnk" data-av="ahorano">Ahora no</button>${q.no?`<button type="button" class="lnk" data-av="noaplica">${esc(q.no)}</button>`:''}</div></div>`;
+  return `<div class="caja" id="preg"><h2>Una pregunta corta</h2><p><b>${esc(q.t)}</b></p>${q.para?`<p class="suave">Para qué sirve: ${esc(q.para)}</p>`:''}${q.nota?`<p class="suave">${esc(q.nota)}</p>`:''}<div class="ops">${b}</div>${htmlSaltar(q,I)}</div>`;
 }
+const htmlSaltar=(q,I)=>`<div class="fila">${q.nose?`<button type="button" class="lnk" data-av="nose"${I}>No sé</button>`:''}${q.corrige?'':`<button type="button" class="lnk" data-av="ahorano"${I}>Ahora no</button>`}${q.no?`<button type="button" class="lnk" data-av="noaplica"${I}>${esc(q.no)}</button>`:''}</div>`;
+// ----- tarea 56: las preguntas se responden en Inicio (la enciende Daniel por empresa; si no llega «pin», todo sigue como antes) -----
+let PH=null,PMIS=false,PQA=null,MIS=null,MISP=1,LOGOSEL=null;const VOY=new Set();
+const pin=()=>miAV()&&AV.pin||null,pinCero=()=>{PH=null;PMIS=false;PQA=null;MIS=null;MISP=1;LOGOSEL=null};
+const enviando=()=>mia().map(x=>x.d&&x.d.pid).filter(Boolean);
+const qDe=id=>{const p=pin();return [p&&p.q].concat(p?p.falta:[],MIS?MIS.L:[],PQA).find(q=>q&&q.id===id)};
+/** Inicio: la pregunta más importante; al responder, la siguiente sale solo si la pide. Abajo, lo que quedó a medias. */
+function htmlPin(){
+  const p=pin();let h='';
+  if(PH){if(!PH.luego)h=`<div class="caja" id="preg"><p role="status"><b>${esc(PH.t)}</b></p>${PH.espera||PH.fin?'':'<button type="button" class="btn" data-pin="otra">Otra pregunta</button><button type="button" class="btn g" data-pin="luego">Seguir después</button>'}</div>`}
+  else if(p.q&&!enCola(p.q.id))h=htmlTarjeta(p.q,true);
+  const F=p.falta.filter(q=>!enCola(q.id));
+  if(F.length)h+=`<div class="caja" id="falta"><h2>Te falta terminar</h2>${F.map(q=>`<button type="button" class="mop" data-av="abre" data-id="${esc(q.id)}"><span>${esc(q.t)}<small>Toca para terminar</small></span></button>`).join('')}${p.nf>p.falta.length?`<p class="suave">Hay ${p.nf-p.falta.length} más: salen al terminar estas.</p>`:''}</div>`;
+  return h;
+}
+async function otraPreg(b){
+  if(b.disabled)return;b.disabled=true;msg('Buscando.');const yo=S.usuario;
+  try{const r=await pide('preguntas',{tok:S.tok,salta:enviando()});if(!S||S.usuario!==yo||!miAV())return;
+    if(!r.on){PH=null;ponAV({...AV,pin:null});trae(false);return vInicio()}
+    ponAV({...AV,pin:{q:r.q,falta:r.falta,nf:r.nf,mas:r.mas}});PH=r.q?null:{fin:true,t:r.nf?'No hay más preguntas nuevas. Termina las de abajo cuando puedas.':'Por ahora no hay más preguntas. ¡Gracias!'};
+    if(VISTA==='inicio'){vInicio();const e=$('preg');if(e)e.scrollIntoView({block:'center'})}}
+  catch(e){if(e.sesion)return sinSesion();b.disabled=false;msg(e.red?'La siguiente sale cuando vuelva la conexión.':e.message,'mal')}
+}
+// ----- Mis respuestas: ver y corregir -----
+async function vMis(t){
+  VISTA='mis';DE='';PMIS=false;cab('Mis respuestas','Para verlas y corregirlas.');$('main').innerHTML='<span class="msg" id="msg" role="status">Cargando.</span>'+VOLVER;const yo=S.usuario;
+  try{const r=await pide('preguntas',{tok:S.tok,op:'mis',p:MISP});if(!S||S.usuario!==yo||VISTA!=='mis')return;MIS=r.on?r:{L:[],pags:1,p:1,off:true};MISP=MIS.p;misPinta(t)}
+  catch(e){if(e.sesion)return sinSesion();if(VISTA==='mis')msg(e.message,'mal')}
+}
+const MIS_EST={'no aplica':'No aplica','por revisar':'Por revisar'};
+function misPinta(t){
+  const r=MIS;
+  $('main').innerHTML=`<span class="msg" id="msg" role="status"></span><div id="cola">${htmlCola()}</div>${r.L.map(q=>`<div class="caja"><p><b>${esc(q.t)}</b></p><p class="largo">${esc(q.r)}</p>${MIS_EST[q.est]?`<p class="suave">${MIS_EST[q.est]}</p>`:''}${q.tipo==='sitio'?`<button type="button" class="btn g" data-pin="sitio" data-id="${esc(q.id)}">Corregir en el sitio</button>`:enCola(q.id)?'<p class="suave">Tu cambio está por enviarse.</p>':`<button type="button" class="btn g" data-pin="corregir" data-id="${esc(q.id)}">Corregir</button>`}</div>`).join('')||`<div class="caja"><p>${r.off?'Esta sección no está disponible.':'Todavía no has respondido preguntas. Salen en Inicio.'}</p></div>`}
+  ${r.pags>1?`<div class="pags"><button type="button" class="btn g" data-mp="${r.p-1}"${r.p>1?'':' disabled'}>Anterior</button><span>${r.p} de ${r.pags}</span><button type="button" class="btn g" data-mp="${r.p+1}"${r.p<r.pags?'':' disabled'}>Siguiente</button></div>`:''}${VOLVER}`;msg(t,'ok');scrollTo(0,0);
+}
+// ----- precios, videos y logo dentro de la app -----
+const NUM=/^\s*\$?\s*\d[\d.,\s]*$/;
+const toggle=(a,t,on,v)=>`<button type="button" class="btn g" data-pin="${a}"${v===undefined?'':` data-v="${esc(v)}"`} aria-pressed="${!!on}">${esc(t)}</button>`;
+const parNuevo=i=>`<div class="grupo" data-nuevo><label>Producto o servicio<input name="ni${i}" maxlength="120" autocomplete="off"></label><label>Precio<input name="np${i}" maxlength="15" inputmode="decimal" autocomplete="off"></label></div>`;
+const parVideo=(v,i)=>`<div class="grupo" data-video><label>¿Cuál video? (de qué trata o su fecha)<input name="vn${i}" maxlength="120" autocomplete="off" value="${esc(v.video||'')}"></label><div class="ops"><b>¿Autorizaron publicarlo?</b>${toggle('si','Sí',v.si==='Sí','Sí')}${toggle('si','No',v.si==='No','No')}</div><input type="hidden" name="vs${i}" value="${esc(v.si||'')}"></div>`;
+function cuerpoPin(q){
+  if(q.tipo==='precios'){const M={};(q.marcas||[]).forEach(m=>M[m.rid]=m);
+    return `<p class="suave">${q.cat.length?'Toca «Está bien» o escribe el precio correcto. Puedes guardar lo que alcances y terminar después.':'Escribe tus productos o servicios y cuánto valen.'}</p>${q.cat.map((c,i)=>{const m=M[c.rid]||{},cambia=m.accion==='corregir'&&Number(m.precio)!==Number(c.precio),ok=!!m.accion&&!cambia;
+      return `<div class="grupo prec" data-rid="${esc(c.rid)}"><p><b>${esc(c.item)}</b> <span class="suave">${c.precio>0?plata(c.precio):'sin precio'}</span></p>${c.precio>0?toggle('ok','Está bien',ok):''}<input type="hidden" name="k${i}" value="${ok?1:''}"><input name="c${i}" aria-label="Precio correcto de ${esc(c.item)}" placeholder="${c.precio>0?'Nuevo precio':'Escribe el precio'}" maxlength="15" inputmode="decimal" autocomplete="off" value="${cambia?esc(m.precio):''}"></div>`}).join('')}<div id="nuevos">${q.cat.length?'':parNuevo(0)}</div><button type="button" class="btn g" data-pin="masp">${q.cat.length?'Agregar uno que falta':'Agregar otro'}</button>`}
+  if(q.tipo==='videos')return `<div id="videos">${(q.vids.length?q.vids:[{}]).map(parVideo).join('')}</div><button type="button" class="btn g" data-pin="masv">Agregar otro video</button>`;
+  return `${q.tieneLogo?'<p class="suave">Ya tenemos un logo guardado. Sube otro solo si ese no es el tuyo.</p>':''}<label>Escoge tu logo (PNG o JPG)<input type="file" id="lgf" accept="image/png,image/jpeg"></label><canvas id="lgv" class="lgv" hidden></canvas><input type="hidden" name="logo">${q.tieneLogo||q.corrige?'':'<button type="button" class="btn g" data-pin="notengo">No tengo logo</button>'}`;
+}
+const LG_TOPE=2*1024*1024;
+/** El logo se achica en el celular para que quepa en la cola si no hay internet. */
+async function lgLee(i){
+  const x=i.files&&i.files[0],f=$('fPreg');LOGOSEL=null;if(!x||!f)return;f.querySelector('[name=logo]').value='';$('lgv').hidden=true;
+  if(!/^image\/(png|jpeg)$/.test(x.type))return msg('El logo debe ser una imagen PNG o JPG.','mal');
+  msg('Preparando la imagen.');let datos='';
+  try{const im=await createImageBitmap(x),c=$('lgv');for(const lado of [1200,800,500]){const k=Math.min(1,lado/Math.max(im.width,im.height));c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);datos=c.toDataURL(x.type,.9);if(datos.length<700000)break}c.hidden=false}
+  catch(e){datos='';if(x.size<=LG_TOPE)try{datos=await new Promise((si,no)=>{const r=new FileReader();r.onload=()=>si(r.result);r.onerror=no;r.readAsDataURL(x)})}catch(z){}}
+  if(!f.isConnected)return;if(!datos||datos.length>LG_TOPE*1.37)return msg('No se pudo preparar esa imagen. Escoge otra de menos de 2 MB.','mal');
+  LOGOSEL=datos;f.querySelector('[name=logo]').value='1';msg('Revisa que sea tu logo y toca «Guardar».','ok');
+}
+document.addEventListener('change',e=>{if(e.target.id==='lgf')lgLee(e.target)});
+/** Lo que se manda según la pregunta; con un aviso si algo no sirve (así no se pierde al enviarse después). */
+function armaPin(f,q){
+  const v=leeForma(f),val=n=>{const i=f.querySelector('[name="'+n+'"]');return i?i.value.trim():''};
+  if(q.tipo==='precios'){const items=[],nuevos=[];let mal='';
+    [...f.querySelectorAll('.prec')].forEach((r,i)=>{const p=val('c'+i);if(p){if(!NUM.test(p))mal=p;items.push({rid:r.dataset.rid,accion:'corregir',precio:p})}else if(val('k'+i))items.push({rid:r.dataset.rid,accion:'ok'})});
+    f.querySelectorAll('[data-nuevo]').forEach((r,i)=>{const item=val('ni'+i),precio=val('np'+i);if(!item&&!precio)return;if(!item||!precio)mal=mal||'-';else if(!NUM.test(precio))mal=precio;nuevos.push({item,precio})});
+    if(mal)return {error:mal==='-'?'Cada producto nuevo necesita nombre y precio.':'Escribe el precio solo con números, por ejemplo 45000.'};
+    return items.length||nuevos.length?{d:{items,nuevos}}:{error:'Toca «Está bien» o escribe al menos un precio.'}}
+  if(q.tipo==='videos'){const videos=[...f.querySelectorAll('[data-video]')].map((r,i)=>({video:val('vn'+i),si:val('vs'+i)})).filter(x=>x.video||x.si);
+    return !videos.length||videos.some(x=>!x.video)?{error:'Escribe cuál es el video y toca Sí o No.'}:{d:{videos}}}
+  if(q.tipo==='logo')return LOGOSEL?{d:{datos:LOGOSEL},f:'logo'}:{error:'Escoge la imagen de tu logo.'};
+  if(!v.valor)return {error:'Escribe o toca una respuesta antes de guardar.'};
+  if(q.tipo==='numero'&&!NUM.test(v.valor))return {error:'Escribe solo el número, sin letras.'};
+  return {d:{...v,...(q.saldo!=null?{saldo:q.saldo}:{})}};
+}
+function clicPin(b){
+  const a=b.dataset.pin,f=$('fPreg');
+  if(a==='otra')return otraPreg(b);
+  if(a==='luego'){PH={luego:true};return vInicio()}
+  if(a==='sitio'){if(navigator.onLine===false)return msg('Esto se hace en el sitio y necesita internet.','mal');abreSitio();return pide('preguntas',{tok:S.tok,op:'sitio',pid:b.dataset.id}).catch(()=>{})}
+  if(a==='corregir'){const q=qDe(b.dataset.id);if(!q)return;PMIS=true;return vPreg(q)}
+  if(!f)return;
+  if(a==='ok'){const on=b.getAttribute('aria-pressed')!=='true',r=b.closest('.prec');b.setAttribute('aria-pressed',on);r.querySelector('input[type=hidden]').value=on?1:'';if(on)r.querySelector('input:not([type=hidden])').value='';return}
+  if(a==='si'){const r=b.closest('[data-video]');r.querySelectorAll('[data-pin=si]').forEach(x=>x.setAttribute('aria-pressed',x===b));r.querySelector('input[type=hidden]').value=b.dataset.v;return}
+  if(a==='masp')return $('nuevos').insertAdjacentHTML('beforeend',parNuevo(f.querySelectorAll('[data-nuevo]').length));
+  if(a==='masv')return $('videos').insertAdjacentHTML('beforeend',parVideo({},f.querySelectorAll('[data-video]').length));
+  if(a==='notengo')return contesta({valor:'No tengo'},PQA);
+}
+document.addEventListener('input',e=>{const r=e.target.closest&&e.target.closest('.prec');if(r&&e.target.value&&e.target.type!=='hidden'){const b=r.querySelector('[data-pin=ok]');if(b){b.setAttribute('aria-pressed','false');r.querySelector('input[type=hidden]').value=''}}});
+
 function htmlMeta(){
   const a=miAV();if(!a)return '';const m=a.meta,v=n=>/^Ventas/.test(m.ind)?plata(n):Number(n).toLocaleString('es-CO');
   return `<div class="caja" id="avance">${a.viejo?`<p class="suave">Sin conexión. Esto es del ${esc(new Date(a.h).toLocaleString('es-CO',{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}))}</p>`:''}${m&&m.ind?`<h2>Tu meta</h2><p>${esc(m.ind)}: <b>${m.hoy==null?m.base==null?'sin dato todavía':'empezaste en '+esc(v(m.base)):esc(v(m.hoy))}</b>${m.meta==null?'':m.hoy==null&&m.base!=null?'. Tu meta es '+esc(v(m.meta)):' de '+esc(v(m.meta))}</p>${m.hoy==null&&m.base!=null?'<p class="suave">Cuando anotes tu semana, aquí ves cuánto avanzas.</p>':''}${m.hoy==null||m.pct==null?'':barraPct(m.pct,'Tu meta')}`:m?`<h2>Tu meta</h2><p>${m.t?esc(m.t):'Todavía no tienes una meta escrita. Ponla en el sitio completo.'}</p>`:''}<h2>Tu avance: ${a.pct} %</h2>${barraPct(a.pct,'Tu avance')}</div>`;
@@ -167,11 +257,12 @@ async function vGuias(){
   catch(e){if(e.sesion)return sinSesion();if(VISTA==='guias')msg(e.message,'mal')}}
 /** La pregunta que se escribe, con varias opciones o un cobro. */
 function vPreg(q){
-  VISTA='preg';cab('Una pregunta corta',q.para||'');const txt=(n,t,x)=>`<label>${t}<input name="${n}" ${x||''} maxlength="300" autocomplete="off"></label>`,ops=(L,cl)=>`<div class="ops">${L.map(o=>`<button type="button" class="btn g" data-op="${esc(o)}" aria-pressed="false">${esc(o)}</button>`).join('')}</div>`;
-  const c=q.tipo==='varias'?'<p class="suave">Toca todas las que quieras.</p>'+ops(q.ops)+'<input type="hidden" name="valor">':q.tipo==='op'?ops(q.ops)+'<input type="hidden" name="valor">'
+  const P=!!pin();if(P){PQA=q;LOGOSEL=null}
+  VISTA='preg';cab(q.corrige?'Corregir respuesta':'Una pregunta corta',q.para||'');const txt=(n,t,x)=>`<label>${t}<input name="${n}" ${x||''} maxlength="300" autocomplete="off"></label>`,ops=(L,cl)=>`<div class="ops">${L.map(o=>`<button type="button" class="btn g" data-op="${esc(o)}" aria-pressed="false">${esc(o)}</button>`).join('')}</div>`;
+  const c=q.tipo==='sitio'?`<p>Esta todavía no se puede responder en la app.</p><button type="button" class="btn g" data-pin="sitio" data-id="${esc(q.id)}">Responder en el sitio</button>`:['precios','videos','logo'].includes(q.tipo)?cuerpoPin(q):q.tipo==='varias'?'<p class="suave">Toca todas las que quieras.</p>'+ops(q.ops)+'<input type="hidden" name="valor">':q.tipo==='op'?ops(q.ops)+'<input type="hidden" name="valor">'
    :q.tipo==='cobro'?`<p>${q.cuota?'Tocaba':'Debe'}: <b>${plata(q.saldo)}</b></p>${ops(q.ops)}<input type="hidden" name="valor">${txt('monto','¿Cuánto te pagó? (si fue una parte)','inputmode="decimal"')}${txt('fecha','¿Qué día paga lo que falta?',`type="date" min="${esc(q.desde)}"`)}`
    :txt('valor',q.tipo==='numero'?'Escribe solo el número':'Tu respuesta',q.tipo==='numero'?'inputmode="decimal"':'');
-  $('main').innerHTML=`<form class="caja" id="fPreg"><h2>${esc(q.t)}</h2>${c}<button class="btn">Guardar</button><span class="msg" id="msg" role="status"></span></form><button type="button" class="btn g" id="bVolver">Volver</button>`;
+  $('main').innerHTML=`<form class="caja" id="fPreg"><h2>${esc(q.t)}</h2>${q.corrige?`<p class="suave">Ahora dice: ${esc(q.r)}</p>`:''}${q.nota?`<p class="suave">${esc(q.nota)}</p>`:''}${c}${q.tipo==='sitio'?'':'<button class="btn guarda">Guardar</button>'}<span class="msg" id="msg" role="status"></span>${P?htmlSaltar(q,` data-id="${esc(q.id)}"`):''}</form><button type="button" class="btn g" id="bVolver">Volver</button>`;
   const f=$('fPreg');f.dataset.multi=q.tipo==='varias'?1:'';f.dataset.ini=JSON.stringify(leeForma(f));scrollTo(0,0)}
 const HIZO=['Atendí clientes','Vendí','Publiqué','Organicé el negocio'];
 function vRev(){
@@ -187,12 +278,26 @@ async function manda(f,d,t){
   try{const r=await pide(f,{tok:S.tok,...d,nid:n});sacaCola(n);return r}
   catch(e){if((e.red||e.sesion)&&en){pon(K_COLA,cola().map(y=>y.nid===n?x:y));if(e.sesion){sinSesion();return null}return {cola:true,g:'Quedó guardado en este celular. Se envía cuando vuelva la conexión.'}}sacaCola(n);throw e}
 }
-async function contesta(d){
+async function contesta(d,qq){
+  if(pin())return contestaPin(d,qq);
   const a=miAV(),q=a&&a.q;if(!q)return;const yo=S.usuario,f=$('fPreg'),b=f&&f.querySelector('button.btn:not([data-op])');
   if(f){if(b.disabled)return;b.disabled=true;msg('Guardando…')}else{ponQ(null);vInicio('Guardando…')}
   try{const r=await manda('responder',{pid:q.id,...d},q.t);if(!r||!S||S.usuario!==yo)return;
     ponQ(r.q||null);if(VISTA==='inicio'||(f&&f.isConnected))vInicio(r.g+(r.ya?' Quedó la respuesta que estaba.':''),'ok');if(!r.cola&&!r.q&&!['ahorano','nose'].includes(d.accion))trae(false,r.g)}
   catch(e){if(!S||S.usuario!==yo)return;if(f){if(f.isConnected){b.disabled=false;msg(e.message,'mal')}}else{ponQ(q);if(VISTA==='inicio')vInicio(e.message,'mal')}}
+}
+/** Igual que arriba, con la tarea 56 encendida: después de responder no sale otra sola. */
+async function contestaPin(d,q,fn){
+  q=q||pin().q;if(!q||VOY.has(q.id))return;const yo=S.usuario,f=$('fPreg'),B=f?[...f.querySelectorAll('button')]:[],antes=PH;
+  if(enCola(q.id))return msg('Esa respuesta ya está guardada y por enviarse.','ok');
+  VOY.add(q.id);if(f){B.forEach(x=>x.disabled=true);msg('Guardando.')}else{PH={espera:true,t:'Guardando.'};vInicio()}
+  try{const r=await manda(fn||'responder',{pid:q.id,pin:true,...(q.corrige?{corrige:true,antes:q.r}:{}),...d},q.t);if(!r||!S||S.usuario!==yo)return;
+    const p=pin(),t=r.g+(r.ya&&!q.corrige?' Quedó la respuesta que estaba.':'');
+    if(p)ponAV({...AV,pin:{...p,q:r.q||(p.q&&p.q.id===q.id?null:p.q),falta:p.falta.filter(x=>x.id!==q.id),nf:Math.max(0,p.nf-(p.falta.some(x=>x.id===q.id)?1:0))}});
+    const desde=PMIS;PH=r.q?null:{t};
+    if(f&&!f.isConnected)return;if(desde&&!r.q)return vMis(t);PMIS=false;vInicio(r.q?r.g:'','ok');scrollTo(0,0);if(!r.cola)trae(false)}
+  catch(e){if(!S||S.usuario!==yo)return;PH=antes&&antes.espera?null:antes;if(f){if(f.isConnected){B.forEach(x=>x.disabled=false);msg(e.message,'mal')}}else{PH=null;if(VISTA==='inicio')vInicio(e.message,'mal')}}
+  finally{VOY.delete(q.id)}
 }
 async function revisa(f){
   const v=leeForma(f),b=f.querySelector('button.btn:not([data-op])'),hizo=[v.hizo,v.otra].filter(Boolean).join(', ');if(b.disabled)return;
@@ -228,7 +333,7 @@ function vInicio(t,c){if(!t&&AVISO){t=AVISO;c='mal';AVISO=''}
   $('main').innerHTML=`<span class="msg" id="msg" role="status"></span><div id="cola">${htmlCola()}</div>
   ${diario().length?`<div class="rejilla">${diario().map(k=>`<button type="button" class="btn" data-kit="${esc(k.id)}">${esc(TITULO[k.id]||k.n)}</button>`).join('')}</div>`:'<div class="caja"><p>Todavía no tienes herramientas para registrar desde aquí. Entra al sitio completo.</p></div>'}
   ${guiaYa()?htmlGuia(guiaYa())+htmlMeta():(miAV()?htmlLogro()+htmlPaso():'')+htmlAvance()}
-  <a class="btn g" href="${esc(SITIO)}" target="_blank" rel="noopener noreferrer">Abrir el sitio completo</a>${htmlCorreo()}${mBot('ultimos','Lo último que guardé')}${mBot('cuenta','Mi cuenta')}${mBot('problema','Tengo un problema')}${S.menu?mBot('nuevo','Usar el menú nuevo'):''}${htmlInstalar()}${SALIR}`;
+  <a class="btn g" href="${esc(SITIO)}" target="_blank" rel="noopener noreferrer">Abrir el sitio completo</a>${htmlCorreo()}${pin()?mBot('mis','Mis respuestas'):''}${mBot('ultimos','Lo último que guardé')}${mBot('cuenta','Mi cuenta')}${mBot('problema','Tengo un problema')}${S.menu?mBot('nuevo','Usar el menú nuevo'):''}${htmlInstalar()}${SALIR}`;
   msg(t,c);
 }
 function pintaCola(){const b=$('cola');if(b&&VISTA==='inicio')b.innerHTML=htmlCola()}
@@ -277,6 +382,7 @@ document.addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target,b=f.querySelector('button.btn');
   if(f.id==='fBusca'){LIS.q=$('busca').value.trim();LIS.p=1;LIS.est='';return vLista(DE)}
   if(f.id==='fMsj')return msjManda(f);if(f.id==='fReg')return f.dataset.ed?corrige(f):guardar(f);if(f.id==='fProb')return problema(f);if(f.id==='fClave')return cambiaClave(f);if(f.id==='fRev')return revisa(f);
+  if(f.id==='fPreg'&&pin()){const x=armaPin(f,PQA);return x.error?msg(x.error,'mal'):contestaPin(x.d,PQA,x.f)}
   if(f.id==='fPreg'){const v=leeForma(f),q=miAV()&&AV.q;if(!q)return vInicio('Esa pregunta ya se había respondido. Quedó la respuesta que estaba.','ok');if(!v.valor)return msg('Escribe o toca una respuesta antes de guardar.','mal');return contesta({...v,...(q.saldo!=null?{saldo:q.saldo}:{})})}
   if((f.id==='fCambiar'||f.id==='fCodigo')&&$('c1').value!==$('c2').value)return msg('Las contraseñas no coinciden.','mal');
   if(b.disabled)return;b.disabled=true;msg(f.id==='fOlvide'||f.id==='fCorreo'?'Enviando…':f.id==='fEntrar'?'Entrando…':'Revisando…');
@@ -300,10 +406,12 @@ document.addEventListener('click',async e=>{
   const s=e.target.closest('a[href="'+SITIO+'"]');if(s&&S&&navigator.onLine!==false){e.preventDefault();return abreSitio()}
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.op)return toca(b);if(b.dataset.gd)return S&&guiaClic(b);
-  if(b.dataset.av){const a=b.dataset.av,q=miAV()&&AV.q;if(!S)return;if(a==='rev')return vRev();if(!q)return;if(a==='abre')return vPreg(q);return contesta(a==='c'?{accion:'confirmar'}:a.startsWith('v|')?{valor:a.slice(2)}:{accion:a})}
+  if(b.dataset.pin)return S&&clicPin(b);
+  if(b.dataset.mp){MISP=+b.dataset.mp;return vMis()}
+  if(b.dataset.av){const a=b.dataset.av;if(!S)return;const q=b.dataset.id?qDe(b.dataset.id):miAV()&&AV.q;if(a==='rev')return vRev();if(!q)return;if(a==='abre'){PMIS=false;return vPreg(q)}return contesta(a==='c'?{accion:'confirmar'}:a.startsWith('v|')?{valor:a.slice(2)}:{accion:a},b.dataset.id?q:undefined)}
   if(b.dataset.mnu){const a=b.dataset.mnu;if(!S)return;
     if(a==='visto'){pon(K_AVISO(),1);return vInicio()}if(a==='viejo'||a==='nuevo'){pon(K_VIEJO(),a==='viejo'?1:null);pon(K_AVISO(),1);return vInicio()}
-    if(sucio()&&!confirm('Tienes algo escrito sin guardar. ¿Salir y perderlo?'))return;const o={calendario:vCal,mensajes:vMsj,guias:vGuias,cuenta:vCuenta,ultimos:vUltimos,problema:vProblema}[a];return o?o():vMenu(a)}
+    if(sucio()&&!confirm('Tienes algo escrito sin guardar. ¿Salir y perderlo?'))return;if(a==='mis')MISP=1;const o={calendario:vCal,mensajes:vMsj,guias:vGuias,cuenta:vCuenta,ultimos:vUltimos,problema:vProblema,mis:()=>vMis()}[a];return o?o():vMenu(a)}
   if(b.id==='camp'){if(!S||VISTA==='avisos')return;if(sucio()&&!confirm('Tienes algo escrito sin guardar. ¿Salir y perderlo?'))return;return vAvisos()}
   if(b.dataset.avi)return S&&avisoVa(b.dataset.avi);
   if(b.dataset.cp){CALP=+b.dataset.cp;return calPinta()}if(b.dataset.ck)return aKit(b.dataset.ck);if(b.id==='msjMas'){MSJN+=8;return msjPinta()}
@@ -314,7 +422,7 @@ document.addEventListener('click',async e=>{
   if(b.id==='bOlvide')return vOlvide(($('usuario')||{}).value||(($('fCodigo')||{dataset:{}}).dataset.u));
   if(b.id==='bCorreo')return vCorreo();if(b.id==='bCorreoNo'){pon(K_NO(),Date.now());return vInicio()}
   if(b.id==='bVolver'&&!S)return vEntrar();
-  if(b.id==='bVolver'){const f=$('fReg');if(sucio()&&!confirm('Tienes algo escrito sin guardar. ¿Volver y perderlo?'))return;return VISTA==='preg'||VISTA==='rev'?vInicio():vuelve()}
+  if(b.id==='bVolver'){const f=$('fReg');if(sucio()&&!confirm('Tienes algo escrito sin guardar. ¿Volver y perderlo?'))return;return VISTA==='preg'&&!PMIS||VISTA==='rev'?vInicio():vuelve()}
   if(b.dataset.ed){const x=filas().find(y=>y.id===b.dataset.ed);return x&&vEditar(x)}
   if(b.dataset.ub){const x=filas().find(y=>y.id===b.dataset.ub);if(x&&confirm('¿Borrar este registro? Queda 30 días en la papelera y lo puedes recuperar.'))ultHace(b,'borrar',{id:x.id,h:x.h},VISTA==='lista'?'Borrado. Lo puedes recuperar en «Lo último que guardé».':'Borrado. Lo puedes recuperar abajo.');return}
   if(b.dataset.ur)return ultHace(b,'recuperarReg',{id:b.dataset.ur},'Recuperado.');
@@ -323,7 +431,7 @@ document.addEventListener('click',async e=>{
   if(b.dataset.corrige){const x=mia().find(y=>y.nid===b.dataset.corrige);if(x)vForma(x.kit,x);return}
   if(b.dataset.quita){if(confirm('¿Borrar este registro del celular? No se ha enviado.')){sacaCola(b.dataset.quita);pintaCola()}return}
   if(b.id==='bInstala'&&INSTALA){const i=INSTALA;INSTALA=null;i.prompt();b.closest('.caja').remove();return}
-  if(b.id==='salir'){if(!confirm(mia().length?'Tienes registros sin enviar. Se quedan en este celular y se envían cuando vuelvas a entrar. ¿Salir?':'¿Salir de tu cuenta en este celular?'))return;const t=S&&S.tok;pon(K_SES,null);S=null;ponAV(null);vEntrar();if(t)pide('salir',{tok:t}).catch(()=>{})}
+  if(b.id==='salir'){if(!confirm(mia().length?'Tienes registros sin enviar. Se quedan en este celular y se envían cuando vuelvas a entrar. ¿Salir?':'¿Salir de tu cuenta en este celular?'))return;const t=S&&S.tok;pon(K_SES,null);S=null;ponAV(null);pinCero();vEntrar();if(t)pide('salir',{tok:t}).catch(()=>{})}
 });
 // ----- lo básico (tarea 34) -----
 // Ver u ocultar: toda casilla de contraseña trae su botón.
@@ -378,6 +486,7 @@ function avisos(){
   const L=(a&&a.av||[]).filter(x=>x.k!=='cita'||x.f===hoy()||x.f===M).map(x=>x.k==='cita'?{...x,g:x.f===hoy()?2:5,id:'cita|'+x.f,t:(x.f===hoy()?'Hoy tienes ':'Mañana tienes ')+x.t}:{...x,id:x.k});
   if(p.k==='rev'&&!mia().some(x=>x.f==='revision'))L.push({g:4,id:'rev',t:'Cuéntanos cómo te fue esta semana',d:'Son tres preguntas cortas'});
   else if(p.k==='fal')L.push({g:7,id:'paso',t:p.t,d:'Tu siguiente paso'});else if(a&&a.q&&!guiaYa())L.push({g:7,id:'q',t:a.q.t,d:'Una pregunta corta'});
+  if(a&&a.pin&&!guiaYa()){const F=a.pin.falta.filter(q=>!enCola(q.id)),q=a.pin.q&&!enCola(a.pin.q.id)?a.pin.q:null;if(F.length||q)L.push({g:7,id:'q',t:F.length?plural(F.length,'respuesta a medias','respuestas a medias'):q.t,d:F.length?'Te falta terminar':'Una pregunta corta'})}
   misKits().filter(x=>!vio.includes(x[0])).forEach(x=>L.push({g:8,id:'kit|'+x[0],t:'Herramienta nueva: '+x[1],d:'Tócala para conocerla'}));
   return L.sort((x,y)=>x.g-y.g)}
 function campana(){const c=$('camp'),n=$('campN');c.hidden=!S;if(!S)return;const L=avisos().length;n.hidden=!L;n.textContent=L>9?'9+':L;c.setAttribute('aria-label',L?'Avisos: '+L:'Avisos: estás al día')}
@@ -386,7 +495,7 @@ function vAvisos(){
   $('main').innerHTML=`<span class="msg" id="msg" role="status"></span>${a&&a.viejo?'<p class="suave">Sin conexión. Puede faltar algo nuevo.</p>':''}${L.slice(0,5).map(x=>`<button type="button" class="mop" data-avi="${esc(x.id)}"><span>${esc(x.t)}<small>${esc(x.d)}</small></span></button>`).join('')||'<div class="caja"><p><b>Estás al día.</b></p><p class="suave">Cuando haya algo por hacer, sale aquí.</p></div>'}${L.length>5?`<p class="suave">Hay ${L.length-5} más. Salen cuando resuelvas estos.</p>`:''}${VOLVER}`;scrollTo(0,0)}
 function aKit(k){if(k==='mensajes')return vMsj();if(k==='calendario')return vCal();if(enApp_(k)){LIS=null;return vLista(k)}return navigator.onLine===false?msg('Esto se abre en el sitio y necesita internet.','mal'):abreSitio()}
 function avisoVa(id){const [a,k]=id.split('|'),x=avisos().find(y=>y.id===id);if(!x)return vAvisos();
-  if(a==='rev')return vRev();if(a==='q'){vInicio();const e=$('preg');return e&&e.scrollIntoView({block:'center'})}
+  if(a==='rev')return vRev();if(a==='q'){if(PH&&PH.luego)PH=null;vInicio();const e=pin()&&$('falta')||$('preg');return e&&e.scrollIntoView({block:'center'})}
   if(a==='paso'){const p=AV.paso;return !p.r&&enApp_(p.kit)?vForma(p.kit):aKit('')}
   if(a==='kit'){pon(K_VIO(),lee(K_VIO(),[]).concat(k));campana();return aKit(k)}return aKit(x.ir)}
 // ----- calendario y mensajes dentro de la app (tarea 42, partes 2 y 3) -----
