@@ -23,7 +23,7 @@ async function pide(f,d){
 // ----- «atrás» del celular (tarea 34): cada pantalla deja su marca en el historial y vuelve a la de antes. En el inicio, sale. -----
 let NIV=(history.state||{}).n||0,IGN=0;
 const esSrv=()=>VISTA==='srv'||VISTA==='esrv',esVta=()=>VISTA==='vtas'||VISTA==='nvta',esDoc=()=>VISTA==='docs'; // tareas 58, 59 y 60
-const DE_MAS=['camino','archivos','mensajes','guias','cuenta','ultimos','problema','mis'],BASE=['inicio','entrar'];
+const DE_MAS=['avcel','camino','archivos','mensajes','guias','cuenta','ultimos','problema','mis'],BASE=['inicio','entrar'];
 const CV=['clis','cli','ecli','cmsg','cmov'],deCli=()=>!!DC&&(VISTA==='forma'||VISTA==='editar'); // tarea 59a: DC = forma abierta desde una ficha
 const padre=()=>!S?'entrar':deCli()||VISTA==='cmsg'||VISTA==='cmov'?'cli':VISTA==='cli'?'clis':VISTA==='ecli'?ECL.de:VISTA==='esrv'?'srv':VISTA==='nvta'||esDoc()&&DOCD?'vtas':esDoc()?conMenu()?'mas':'inicio':VISTA==='srv'||VISTA==='vtas'?conMenu()?'negocio':'inicio':VISTA==='clis'?conMenu()?'negocio':'inicio':VISTA==='preg'&&PMIS?'mis':VISTA==='lista'?conMenu()?deBoton(DE):'inicio':VISTA==='editar'?DE?'lista':'ultimos':VISTA==='forma'&&DE?'lista':VISTA==='calendario'&&conMenu()?'negocio':VISTA==='forma'&&conMenu()&&diario().length>1?'anotar':DE_MAS.includes(VISTA)&&conMenu()?'mas':'inicio';
 const hondo=()=>BASE.includes(VISTA)?0:CV.includes(VISTA)||deCli()?(conMenu()?1:0)+(VISTA==='clis'?1:VISTA==='cli'||VISTA==='ecli'&&ECL.de==='clis'?2:3):VISTA==='preg'&&PMIS?conMenu()?3:2:VISTA==='esrv'||VISTA==='nvta'||esDoc()&&DOCD||VISTA==='editar'||(VISTA==='forma'&&DE)?conMenu()?3:2:S&&padre()!=='inicio'&&conMenu()?2:1;
@@ -91,7 +91,7 @@ function vMenu(v){DE='';
   if(v==='anotar'&&diario().length===1)return vForma(diario()[0].id);
   VISTA=v;const M=S.menu,L=M[v]||[];let h='';
   if(v==='anotar'){cab('Anotar','¿Qué pasó hoy?');h=diario().length?`<div class="rejilla">${diario().map(k=>`<button type="button" class="btn" data-kit="${esc(k.id)}">${esc(TITULO[k.id]||k.n)}</button>`).join('')}</div>`:'<div class="caja"><p>Todavía no tienes herramientas para anotar desde aquí.</p></div>'}
-  else if(v==='mas'){cab('Más','Tu cuenta y ayuda');h=alSitio('Mi avance')+(M.mensajes?aqui('mensajes','Mensajes con Daniel','Leer y responder aquí'):'')+(pin()?mBot('mis','Mis respuestas'):'')+(S.doc?aqui('docs','Mis documentos','Cotización, orden y recibo con tu imagen'):'')+mBot('ultimos','Lo último que guardé')+mBot('problema','Tengo un problema')+(nov()?aqui('camino',nov().via?'Tu camino':'Guías paso a paso',nov().via?`Llevas ${nov().via.h} de ${nov().via.de}`:'Practica sin guardar'):'')+(M.guias?mBot('guias','Guías de uso'):'')+(M.arc!==undefined?aqui('archivos','Mi carpeta y mis archivos',M.arc?(M.arc===1?'Falta decir qué es 1':'Falta decir qué son '+M.arc):'Practica cómo compartirla'):'')+(S.sinCorreo?'<button type="button" class="btn g" id="bCorreo">Agregar mi correo</button>':'')+htmlInstalar()+(M.volver?mBot('viejo','Volver al menú anterior'):'')+mBot('cuenta','Mi cuenta')+SALIR}
+  else if(v==='mas'){cab('Más','Tu cuenta y ayuda');h=alSitio('Mi avance')+(M.mensajes?aqui('mensajes','Mensajes con Daniel','Leer y responder aquí'):'')+(pin()?mBot('mis','Mis respuestas'):'')+(S.doc?aqui('docs','Mis documentos','Cotización, orden y recibo con tu imagen'):'')+mBot('ultimos','Lo último que guardé')+mBot('problema','Tengo un problema')+(hayAvisos()?mBot('avcel','Avisos en este celular'):'')+(nov()?aqui('camino',nov().via?'Tu camino':'Guías paso a paso',nov().via?`Llevas ${nov().via.h} de ${nov().via.de}`:'Practica sin guardar'):'')+(M.guias?mBot('guias','Guías de uso'):'')+(M.arc!==undefined?aqui('archivos','Mi carpeta y mis archivos',M.arc?(M.arc===1?'Falta decir qué es 1':'Falta decir qué son '+M.arc):'Practica cómo compartirla'):'')+(S.sinCorreo?'<button type="button" class="btn g" id="bCorreo">Agregar mi correo</button>':'')+htmlInstalar()+(M.volver?mBot('viejo','Volver al menú anterior'):'')+mBot('cuenta','Mi cuenta')+SALIR}
   else{cab(v==='vender'?'Vender':'Negocio',v==='vender'?'Para conseguir clientes':'Todo en orden');h=L.length?L.map(alKit).join(''):`<div class="caja"><p>${v==='vender'?'Aquí van tu marca, tus publicaciones, tus precios y tus clientes.':'Aquí van tu agenda, tu inventario, tus gastos y quién te debe.'}</p><p class="suave">Todavía no tienes una herramienta aquí. Se abren según tu plan y lo que nos cuentas de tu negocio.</p></div>`+alSitio('Contar más de mi negocio');if(v==='vender')h=crpCaja()+h}
   $('main').innerHTML=h;scrollTo(0,0)}
 // Tarea 50 · Conectar la carpeta de fotos. Solo llega si Daniel la encendió. La guía está en el sitio y aquí se dice.
@@ -356,7 +356,7 @@ function vInicio(t,c){if(!t&&AVISO){t=AVISO;c='mal';AVISO=''}
   $('main').innerHTML=`<span class="msg" id="msg" role="status"></span><div id="cola">${htmlCola()}</div>
   ${diario().length?`<div class="rejilla">${diario().map(k=>`<button type="button" class="btn" data-kit="${esc(k.id)}">${esc(TITULO[k.id]||k.n)}</button>`).join('')}</div>`:'<div class="caja"><p>Todavía no tienes herramientas para registrar desde aquí. Entra al sitio completo.</p></div>'}
   ${novCard()?htmlNov()+htmlMeta():guiaYa()?htmlGuia(guiaYa())+htmlMeta():(miAV()?htmlLogro()+htmlPaso()+htmlVia():'')+htmlCliFalta()+htmlVtaFalta()+htmlAvance()}
-  <a class="btn g" href="${esc(SITIO)}" target="_blank" rel="noopener noreferrer">Abrir el sitio completo</a>${htmlCorreo()}${S.clis?mBot('clis','Mis clientes'):''}${S.vta?mBot('vtas','Mis ventas'):''}${S.doc?mBot('docs','Mis documentos'):''}${S.srv?mBot('srv','Mis servicios'):''}${nov()?mBot('camino',nov().via?'Tu camino':'Guías paso a paso'):''}${pin()?mBot('mis','Mis respuestas'):''}${mBot('ultimos','Lo último que guardé')}${mBot('cuenta','Mi cuenta')}${mBot('problema','Tengo un problema')}${S.menu?mBot('nuevo','Usar el menú nuevo'):''}${htmlInstalar()}${SALIR}`;
+  <a class="btn g" href="${esc(SITIO)}" target="_blank" rel="noopener noreferrer">Abrir el sitio completo</a>${htmlCorreo()}${S.clis?mBot('clis','Mis clientes'):''}${S.vta?mBot('vtas','Mis ventas'):''}${S.doc?mBot('docs','Mis documentos'):''}${S.srv?mBot('srv','Mis servicios'):''}${nov()?mBot('camino',nov().via?'Tu camino':'Guías paso a paso'):''}${pin()?mBot('mis','Mis respuestas'):''}${mBot('ultimos','Lo último que guardé')}${mBot('cuenta','Mi cuenta')}${hayAvisos()?mBot('avcel','Avisos en este celular'):''}${mBot('problema','Tengo un problema')}${S.menu?mBot('nuevo','Usar el menú nuevo'):''}${htmlInstalar()}${SALIR}`;
   msg(t,c);
 }
 function pintaCola(){const b=$('cola');if(b&&VISTA==='inicio')b.innerHTML=htmlCola()}
@@ -439,7 +439,7 @@ document.addEventListener('click',async e=>{
   if(b.dataset.av){const a=b.dataset.av;if(!S)return;const q=b.dataset.id?qDe(b.dataset.id):miAV()&&AV.q;if(a==='rev')return vRev();if(!q)return;if(a==='abre'){PMIS=false;return vPreg(q)}return contesta(a==='c'?{accion:'confirmar'}:a.startsWith('v|')?{valor:a.slice(2)}:{accion:a},b.dataset.id?q:undefined)}
   if(b.dataset.mnu){const a=b.dataset.mnu;if(!S)return;
     if(a==='visto'){pon(K_AVISO(),1);return vInicio()}if(a==='viejo'||a==='nuevo'){pon(K_VIEJO(),a==='viejo'?1:null);pon(K_AVISO(),1);return vInicio()}
-    if(sucio()&&!confirm('Tienes algo escrito sin guardar. ¿Salir y perderlo?'))return;if(a==='mis')MISP=1;const kn={srv:'catalogo',clis:'clientes',vtas:'ventas',docs:'documentos',archivos:'carpeta',calendario:'calendario'}[a];if(kn)novAbre(kn);const o={camino:()=>vCam(),calendario:vCal,mensajes:vMsj,guias:vGuias,cuenta:vCuenta,ultimos:vUltimos,archivos:()=>vArc(),problema:vProblema,mis:()=>vMis(),clis:()=>vClis(),srv:()=>vSrv(),vtas:()=>vVtas(),docs:()=>vDocs()}[a];return o?o():vMenu(a)}
+    if(sucio()&&!confirm('Tienes algo escrito sin guardar. ¿Salir y perderlo?'))return;if(a==='mis')MISP=1;const kn={srv:'catalogo',clis:'clientes',vtas:'ventas',docs:'documentos',archivos:'carpeta',calendario:'calendario'}[a];if(kn)novAbre(kn);const o={camino:()=>vCam(),calendario:vCal,mensajes:vMsj,guias:vGuias,avcel:vAvCel,cuenta:vCuenta,ultimos:vUltimos,archivos:()=>vArc(),problema:vProblema,mis:()=>vMis(),clis:()=>vClis(),srv:()=>vSrv(),vtas:()=>vVtas(),docs:()=>vDocs()}[a];return o?o():vMenu(a)}
   if(b.id==='camp'){if(!S||VISTA==='avisos')return;if(sucio()&&!confirm('Tienes algo escrito sin guardar. ¿Salir y perderlo?'))return;return vAvisos()}
   if(b.dataset.avi)return S&&avisoVa(b.dataset.avi);
   if(b.dataset.cp){CALP=+b.dataset.cp;return calPinta()}if(b.dataset.ck)return aKit(b.dataset.ck);if(b.id==='msjMas'){MSJN+=8;return msjPinta()}
@@ -459,7 +459,8 @@ document.addEventListener('click',async e=>{
   if(b.dataset.corrige){const x=mia().find(y=>y.nid===b.dataset.corrige);if(x)vForma(x.kit,x);return}
   if(b.dataset.quita){if(confirm('¿Borrar este registro del celular? No se ha enviado.')){sacaCola(b.dataset.quita);pintaCola()}return}
   if(b.id==='bInstala'&&INSTALA){const i=INSTALA;INSTALA=null;i.prompt();b.closest('.caja').remove();return}
-  if(b.id==='salir'){if(!confirm(mia().length?'Tienes registros sin enviar. Se quedan en este celular y se envían cuando vuelvas a entrar. ¿Salir?':'¿Salir de tu cuenta en este celular?'))return;GP.limpia();const t=S&&S.tok;pon(K_SES,null);S=null;ponAV(null);pinCero();vEntrar();if(t)pide('salir',{tok:t}).catch(()=>{})}
+  if(b.id==='salir'){if(!confirm(mia().length?'Tienes registros sin enviar. Se quedan en este celular y se envían cuando vuelvas a entrar. ¿Salir?':'¿Salir de tu cuenta en este celular?'))return;GP.limpia();const t=S&&S.tok;pon(K_SES,null);S=null;ponAV(null);pinCero();vEntrar();if(t)pide('salir',{tok:t,fid:lee(K_FID,'')}).catch(()=>{});if(lee(K_FID,'')&&navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>r.pushManager.getSubscription()).then(x=>x&&x.unsubscribe()).catch(()=>{});pon(K_FID,null)}
+  if(b.id==='avSi'||b.id==='avNo')return avisosClic(b);
 });
 // ----- lo básico (tarea 34) -----
 // Ver u ocultar: toda casilla de contraseña trae su botón.
@@ -929,7 +930,7 @@ function hazGuias(X){
     if(a==='otra')return abre(lib);if(a==='mas'){if(T&&T.muestra)return X.mas();ses++;return X.mas()}if(!T)return;if(a==='camino')return camino();if(a==='ve')return entra(v);if(a==='nueva'){V={p:'nueva',c:v};return pinta(1)}if(a==='vista')return cierra('fn',V.c);if(a==='usar')return X.abre(v,(de(v)||{}).de);
     if(a==='sigue')return corre(V.c,de(V.c).med.p);if(a==='denuevo'){const o=de(V.c),yo=V.c;if(T.muestra){o.med=null;return corre(yo)}ocup=true;b.disabled=true;const s=ses;return Promise.resolve(yendo).then(()=>X.paso({c:yo,que:'nuevo'})).then(()=>{ocup=false;if(s!==ses||!X.caja())return;o.med=null;corre(yo)}).catch(e=>{ocup=false;if(s!==ses||X.sesion(e)||!X.caja())return;b.disabled=false;const n=X.caja().querySelector('#gpEr');if(n)n.textContent=e.message})}
     if(a==='sabe')return cierra('sabe',V.c);if(a==='fin')return cierra('fin',V.c);
-    if(a==='sig'){if(pantallas(V.c)[V.i].n===2)V.sal=false;V.i++;V.pr=null;anota();return pinta(1)}if(a==='salta'){V.sal=true;V.i=pantallas(V.c).length-1;V.pr=null;anota();return pinta(1)}if(a==='atras'){if(!V.i)return camino();V.i--;V.pr=null;return pinta(1)}
+    if(a==='sig'){const L=pantallas(V.c);if(L[V.i].n===2&&L[V.i-1].n!==2)V.sal=false;V.i++;V.pr=null;anota();return pinta(1)}if(a==='salta'){V.sal=true;V.i=pantallas(V.c).length-1;V.pr=null;anota();return pinta(1)}if(a==='atras'){if(!V.i)return camino();V.i--;V.pr=null;return pinta(1)}
     if(a==='llena'){const f=c.querySelector('#gpFo');Object.keys(V.pr.ej).forEach(k=>{if(f.elements[k])f.elements[k].value=V.pr.ej[k]});return}if(a==='doc'){PR.k=v;PR.ok=false;return pinta()}if(a==='baja'){PR.ok=true;return pinta()}if(a==='fva'||a==='ava'){PR.n=1;return pinta(1)}if(a==='aok'){PR.ok=true;return pinta(1)}if(a==='fok'){const n=c.querySelector('#gpN');if(!n.value.trim()){n.value='300 000 0001';return n.focus()}PR.ok=true;return pinta(1)}
     if(a==='avsal')return T.muestra?camino():(ses++,X.casa());if(a==='avmeta'){V.g=AM[T.av.mod]||'ventas';V.ok=true;return pinta(1)}if(a==='avg'){V.g=v;V.ok=true;avAnota();return pinta(1)}if(a==='avq'){V.q=v;V.ok=true;return pinta(1)}if(a==='avr0'||a==='avr1'){V.r[Number(a.slice(3))]=v;V.er=0;return pinta()}if(a==='avgua'){if(!V.r[0]||!V.r[1]){V.er=1;return pinta()}V.ok=true;return pinta(1)}if(a==='avsig'){V.i++;V.ok=false;V.r=[];V.q='';avAnota();return pinta(1)}});
   return {abre,muestra:t=>{ses++;ocup=false;T=t;camino()},limpia:()=>{ses++;T=null;PR=null;cola=yendo=null;ocup=false;V={p:'camino'}},sale:()=>{ses++;ocup=false},ve:()=>V.p,atras:()=>{if(!T)return false;if(V.p==='camino')return false;if(V.p==='guia'&&V.i){V.i--;V.pr=null}else V={p:'camino'};pinta(1);return true}};
@@ -1165,4 +1166,37 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();INSTALA=e;if(VISTA
 addEventListener('online',()=>enviar());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S){refrescar();if(Date.now()-VIO>VISITA)entrada();else{enviar();if(FUERA||!AV||Date.now()-AV.h>6e5){FUERA=false;trae(false)}}}});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-if(S&&S.tok&&S.kits){vInicio();refrescar();entrada()}else{S=null;vEntrar()}
+// ----- avisos al celular (P7) -----
+// Datos públicos del proyecto de Firebase; no son una clave. Sin la herramienta encendida en la empresa, la app no ofrece avisos.
+const FB=window.SOEI_FB||{config:{apiKey:'AIzaSyDILMYj54UndDizUGVCoMG2_BYXebdSHrQ',authDomain:'soei-adeff.firebaseapp.com',projectId:'soei-adeff',storageBucket:'soei-adeff.firebasestorage.app',messagingSenderId:'310376308022',appId:'1:310376308022:web:a5f301aafa5da191942797'},vapid:'BOYOw66USK1einhnD_XkZYezN1y1JM3C_mTtFoGqHBSfBGuGfPfgEBOBjHZmkYUHJiYrvpDUah6hJZzRxjkoIak'},FB_URL=window.SOEI_FB_URL||'https://www.gstatic.com/firebasejs/13.5.1/',K_FID='soei-app-fid';
+const hayAvisos=()=>!!(FB&&S&&S.avisos),puedeAvisos=()=>'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
+let FBM=null;
+/** Pide a Firebase el número de este celular. Solo se carga cuando la persona enciende los avisos. */
+async function numero(){
+  const reg=await navigator.serviceWorker.ready;if(!FBM){const [a,m]=await Promise.all([import(FB_URL+'firebase-app.js'),import(FB_URL+'firebase-messaging.js')]);FBM={m,g:m.getMessaging(a.initializeApp(FB.config))}}
+  return new Promise((si,no)=>{const t=setTimeout(()=>no(new Error('No se pudo conectar con el servicio de avisos. Intenta de nuevo.')),30000),q=FBM.m.onRegistered(FBM.g,f=>{clearTimeout(t);setTimeout(()=>q());si(f)});
+    FBM.m.register(FBM.g,{vapidKey:FB.vapid,serviceWorkerRegistration:reg}).catch(()=>{clearTimeout(t);no(new Error('Este celular no pudo activar los avisos. Intenta de nuevo.'))})})}
+const HORA=h=>(h%12||12)+(h<12?' a. m.':h===12?' m.':' p. m.');
+async function vAvCel(){
+  VISTA='avcel';cab('Avisos en este celular','Uno al día como máximo.');const yo=S.usuario,no=t=>{$('main').innerHTML=`<div class="caja"><p>${t}</p></div>${VOLVER}`};
+  if(!puedeAvisos())return no(/iphone|ipad/i.test(navigator.userAgent)&&!enApp()?'En iPhone primero hay que poner la app en el inicio: en Safari toca Compartir y luego «Agregar a inicio». Después ábrela desde su ícono.':'Este celular o navegador no permite avisos.');
+  $('main').innerHTML='<span class="msg" id="msg" role="status">Cargando…</span>'+VOLVER;
+  try{const r=await pide('avisos',{tok:S.tok,fid:lee(K_FID,'')});if(S&&S.usuario===yo&&VISTA==='avcel')avPinta(r)}catch(e){if(e.sesion)return sinSesion();if(VISTA==='avcel')msg(e.message,'mal')}}
+function avPinta(r,t,c){
+  const on=r.este&&Notification.permission==='granted';
+  $('main').innerHTML=`<div class="caja"><p><b>${on?'Están encendidos en este celular.':'Están apagados en este celular.'}</b></p><p class="suave">El aviso solo dice «Tienes algo por revisar en el SOEI». Sale si hay algo pendiente. No muestra nombres ni valores.</p>
+  <label>¿A qué hora?<select id="avH">${Array.from({length:15},(_,i)=>i+6).map(h=>`<option value="${h}"${h===(r.hora||8)?' selected':''}>${HORA(h)}</option>`).join('')}</select></label>
+  <button type="button" class="btn" id="avSi">${on?'Guardar la hora':'Recibir avisos'}</button>${on?'<button type="button" class="btn g" id="avNo">Apagar los avisos</button>':''}<span class="msg" id="msg" role="status"></span></div>${VOLVER}`;msg(t,c||'ok')}
+async function avisosClic(b){
+  if(b.disabled)return;const yo=S.usuario,si=b.id==='avSi',h=Number($('avH').value),B=[$('avSi'),$('avNo')].filter(Boolean);B.forEach(x=>x.disabled=true);msg('Un momento…');
+  try{let r;
+    if(si){if(await Notification.requestPermission()!=='granted')throw new Error('Tu celular tiene bloqueados los avisos del SOEI. Permítelos en los ajustes de la app y vuelve a intentar.');
+      const f=await numero();if(!S||S.usuario!==yo)return;r=await pide('avisosPon',{tok:S.tok,fid:f,hora:h,antes:lee(K_FID,'')});if(!S||S.usuario!==yo)return;pon(K_FID,f)}
+    else{r=await pide('avisosQuita',{tok:S.tok,fid:lee(K_FID,'')});if(!S||S.usuario!==yo)return;pon(K_FID,null)}
+    if(VISTA==='avcel')avPinta(r,si?'Listo. Te avisamos después de las '+HORA(h)+' si hay algo por revisar.':'Listo. Este celular ya no recibe avisos.')}
+  catch(e){if(e.sesion)return sinSesion();if(VISTA==='avcel'){B.forEach(x=>x.disabled=false);msg(e.message,'mal')}}}
+/** Firebase puede cambiar el número del celular: al entrar se revisa y se guarda el nuevo. */
+async function avisosRevisa(){
+  const v=lee(K_FID,'');if(!v||!hayAvisos()||!puedeAvisos()||Notification.permission!=='granted')return;const yo=S.usuario;
+  try{const r=await pide('avisos',{tok:S.tok,fid:v});if(!r.este)return;const f=await numero();if(f!==v&&S&&S.usuario===yo){await pide('avisosPon',{tok:S.tok,fid:f,hora:r.hora,antes:v});pon(K_FID,f)}}catch(e){}}
+if(S&&S.tok&&S.kits){vInicio();refrescar();entrada();avisosRevisa()}else{S=null;vEntrar()}
